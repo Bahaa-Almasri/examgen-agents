@@ -59,7 +59,17 @@ python -m examgen --help
 | `demo` | Run a generation in-process, printing every message, state change and checkpoint *(TBD)* |
 | `serve` | Start the HTTP API *(TBD)* |
 | `eval` | Run the evaluation and write `docs/evaluation.md` *(TBD)* |
-| `export-schema` | Write the HTTP contract's JSON Schema to `contract/schema/` *(TBD)* |
+| `export-schema` | Write the HTTP contract's JSON Schema to `contract/schema/` |
+
+## HTTP contract
+
+`examgen/contract.py` defines every request and response body (contract version `1.0`): camelCase property
+names, PascalCase enum values, and exact limits. `contract/schema/` holds the JSON Schema generated from it
+(`python -m examgen export-schema`; a test fails if the files are stale), and `contract/examples/` holds
+request and response fixtures that the tests validate.
+
+Generated text is plain text only: no Markdown, HTML or LaTeX. Marks are decimals with at most 2 places, and a
+draft's `gradeWeight`s always sum exactly to the requested `totalMarks`.
 
 ## Tests
 

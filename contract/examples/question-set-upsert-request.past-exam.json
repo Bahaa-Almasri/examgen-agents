@@ -1,0 +1,75 @@
+{
+  "kind": "PastExam",
+  "title": "Midterm — Fall 2025",
+  "examType": "Midterm",
+  "heldOn": "2025-11-02",
+  "questions": [
+    {
+      "externalId": "q-1042",
+      "problemNumber": 1,
+      "problemLabel": "Problem 1",
+      "problemIntro": "Consider the tables Customer(cid, name, city) and Orders(oid, cid, total, placed_on).\nOrders.cid references Customer.cid.",
+      "questionText": "Write a query that returns each city with the number of orders placed by customers from that city, including cities with no orders.",
+      "questionType": "FreeForm",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Medium",
+      "correctAnswer": "SELECT c.city, COUNT(o.oid)\nFROM Customer c LEFT JOIN Orders o ON o.cid = c.cid\nGROUP BY c.city;",
+      "answerFormat": "3 pts join, 2 pts grouping",
+      "options": [],
+      "gradeWeight": 5,
+      "hasFigures": false
+    },
+    {
+      "externalId": "q-1043",
+      "problemNumber": 1,
+      "problemLabel": "Problem 1",
+      "problemIntro": "Consider the tables Customer(cid, name, city) and Orders(oid, cid, total, placed_on).\nOrders.cid references Customer.cid.",
+      "questionText": "Which clause keeps only the groups whose total order value exceeds 1000?",
+      "questionType": "Mcq",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Easy",
+      "correctAnswer": "",
+      "answerFormat": null,
+      "options": [
+        { "optionText": "WHERE SUM(total) > 1000", "isCorrect": false, "orderIndex": 0 },
+        { "optionText": "HAVING SUM(total) > 1000", "isCorrect": true, "orderIndex": 1 },
+        { "optionText": "GROUP BY total > 1000", "isCorrect": false, "orderIndex": 2 },
+        { "optionText": "ORDER BY SUM(total) > 1000", "isCorrect": false, "orderIndex": 3 }
+      ],
+      "gradeWeight": 2,
+      "hasFigures": false
+    },
+    {
+      "externalId": "q-1044",
+      "problemNumber": 2,
+      "problemLabel": "Problem 2",
+      "problemIntro": "",
+      "questionText": "Every relation in BCNF is also in 3NF.",
+      "questionType": "TrueFalse",
+      "unit": "Normalization",
+      "difficulty": "Easy",
+      "correctAnswer": "",
+      "options": [
+        { "optionText": "True", "isCorrect": true, "orderIndex": 0 },
+        { "optionText": "False", "isCorrect": false, "orderIndex": 1 }
+      ],
+      "gradeWeight": 1,
+      "hasFigures": false
+    },
+    {
+      "externalId": "q-1045",
+      "problemNumber": 3,
+      "problemLabel": "Problem 3",
+      "problemIntro": "The ER diagram below models a library.",
+      "questionText": "Map the diagram to relations, marking primary and foreign keys.",
+      "questionType": "FreeForm",
+      "unit": "ER Modeling",
+      "difficulty": "Medium",
+      "correctAnswer": "One relation per entity set, plus Loan(member_id, copy_id, due) for the M:N relationship.",
+      "answerFormat": "1 pt per relation, 1 pt per correct key",
+      "options": [],
+      "gradeWeight": 6,
+      "hasFigures": true
+    }
+  ]
+}

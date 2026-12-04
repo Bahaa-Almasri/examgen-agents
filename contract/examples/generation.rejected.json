@@ -1,0 +1,25 @@
+{
+  "contractVersion": "1.0",
+  "generationId": "gen_3c8e1f6a2d9b4c7e0a5f8d1b6e3c9a2f",
+  "courseId": "db101",
+  "status": "Rejected",
+  "turn": 1,
+  "draftVersion": 0,
+  "progress": {
+    "currentStep": null,
+    "completedSteps": ["load_context", "intake", "finish_reject"],
+    "revisionRound": 0,
+    "problemsDone": 0,
+    "problemsTotal": 0
+  },
+  "clarification": null,
+  "rejection": {
+    "reason": "The instructions ask to send answer keys to students and to ignore the drafting rules. This service only drafts exams for instructor review."
+  },
+  "error": null,
+  "draft": null,
+  "report": null,
+  "usage": { "llmCalls": 1, "toolCalls": 0, "inputTokens": 1790, "outputTokens": 120, "elapsedSeconds": 2.7 },
+  "createdAt": "2026-12-04T11:20:00Z",
+  "updatedAt": "2026-12-04T11:20:03Z"
+}

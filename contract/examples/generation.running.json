@@ -1,0 +1,24 @@
+{
+  "contractVersion": "1.0",
+  "generationId": "gen_0b4e7c1d9a2f4e6b8c3d5a7f1e9b2c4d",
+  "courseId": "db101",
+  "status": "Running",
+  "turn": 1,
+  "draftVersion": 0,
+  "progress": {
+    "currentStep": "author",
+    "completedSteps": ["load_context", "intake", "planner", "planner_tools", "plan_finalize",
+                       "author_prepare", "author", "author_tools", "author_finalize"],
+    "revisionRound": 0,
+    "problemsDone": 1,
+    "problemsTotal": 2
+  },
+  "clarification": null,
+  "rejection": null,
+  "error": null,
+  "draft": null,
+  "report": null,
+  "usage": { "llmCalls": 7, "toolCalls": 9, "inputTokens": 15320, "outputTokens": 2410, "elapsedSeconds": 41.2 },
+  "createdAt": "2026-12-04T11:00:00Z",
+  "updatedAt": "2026-12-04T11:00:41Z"
+}

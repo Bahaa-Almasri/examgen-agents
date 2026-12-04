@@ -1,0 +1,10 @@
+{
+  "type": "about:blank",
+  "title": "Validation failed",
+  "status": 422,
+  "detail": "The request body does not match the contract.",
+  "errors": {
+    "totalMarks": ["Input should be less than or equal to 1000"],
+    "difficultyMix": ["Value error, difficulty fractions must sum to 1 (got 0.900)"]
+  }
+}

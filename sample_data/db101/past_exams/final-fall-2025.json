@@ -1,0 +1,318 @@
+{
+  "kind": "PastExam",
+  "title": "DB101 Final Exam, Fall 2025",
+  "examType": "Final",
+  "heldOn": "2025-12-16",
+  "questions": [
+    {
+      "externalId": "f25-01",
+      "problemNumber": 1,
+      "problemLabel": "Problem 1",
+      "problemIntro": "A music school records teachers (unique staff number, name), students (unique student number, name, date of birth) and instruments (unique name). A student may learn several instruments, each with one teacher, and the school records the weekday and time of each weekly lesson. A teacher can teach several instruments.",
+      "questionText": "Identify the entity sets with their keys and model the weekly lessons. State the degree of the relationship set you use and where the weekday and time are stored.",
+      "questionType": "FreeForm",
+      "unit": "ER Modeling",
+      "difficulty": "Medium",
+      "correctAnswer": "Entity sets TEACHER (staff number), STUDENT (student number) and INSTRUMENT (name). LESSON is a ternary relationship set connecting STUDENT, INSTRUMENT and TEACHER, because each lesson involves one student learning one instrument with one teacher. Weekday and time are attributes of LESSON.",
+      "answerFormat": "1 pt per entity set with key, 2 pts ternary relationship, 1 pt attributes on the relationship",
+      "options": [],
+      "gradeWeight": 6,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-02",
+      "problemNumber": 1,
+      "problemLabel": "Problem 1",
+      "problemIntro": "A music school records teachers (unique staff number, name), students (unique student number, name, date of birth) and instruments (unique name). A student may learn several instruments, each with one teacher, and the school records the weekday and time of each weekly lesson. A teacher can teach several instruments.",
+      "questionText": "Map your design to relations, giving primary and foreign keys. A student learns each instrument with exactly one teacher.",
+      "questionType": "FreeForm",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Medium",
+      "correctAnswer": "TEACHER(staff_no, name), STUDENT(student_no, name, birth_date), INSTRUMENT(name) and LESSON(student_no, instrument, staff_no, weekday, lesson_time). The primary key of LESSON is (student_no, instrument), because a student learns each instrument with exactly one teacher. student_no, instrument and staff_no are foreign keys to STUDENT, INSTRUMENT and TEACHER.",
+      "answerFormat": "1 pt per entity relation, 2 pts key of LESSON, 1 pt foreign keys",
+      "options": [],
+      "gradeWeight": 6,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-03",
+      "problemNumber": 1,
+      "problemLabel": "Problem 1",
+      "problemIntro": "A music school records teachers (unique staff number, name), students (unique student number, name, date of birth) and instruments (unique name). A student may learn several instruments, each with one teacher, and the school records the weekday and time of each weekly lesson. A teacher can teach several instruments.",
+      "questionText": "Figure 1 extends the design with an ISA hierarchy below TEACHER. State the overlap and covering constraints that the figure shows, and choose a mapping of the hierarchy to relations that suits them.",
+      "questionType": "FreeForm",
+      "unit": "ER Modeling",
+      "difficulty": "Hard",
+      "correctAnswer": "The figure shows overlapping subclasses with partial coverage. One relation per class (TEACHER plus one relation per subclass holding staff_no and the subclass's own attributes) suits these constraints; one relation per subclass only would lose the teachers who belong to no subclass.",
+      "answerFormat": "1 pt overlap, 1 pt covering, 2 pts mapping with reason",
+      "options": [],
+      "gradeWeight": 4,
+      "hasFigures": true
+    },
+    {
+      "externalId": "f25-04",
+      "problemNumber": 2,
+      "problemLabel": "Problem 2",
+      "problemIntro": "A clinic database has the tables doctor(did, name, specialty) and appointment(aid, did, patient_ref, booked_for, fee). appointment.did references doctor.did, and fee is NULL for appointments that have not been charged yet.",
+      "questionText": "Write a query that returns each specialty with its number of appointments and its average fee, keeping only the specialties with at least 20 appointments.",
+      "questionType": "FreeForm",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Medium",
+      "correctAnswer": "SELECT d.specialty, COUNT(a.aid) AS appointments, AVG(a.fee) AS avg_fee\nFROM doctor d\nJOIN appointment a ON a.did = d.did\nGROUP BY d.specialty\nHAVING COUNT(a.aid) >= 20;",
+      "answerFormat": "2 pts join, 2 pts grouping, 2 pts aggregates, 2 pts HAVING",
+      "options": [],
+      "gradeWeight": 8,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-05",
+      "problemNumber": 2,
+      "problemLabel": "Problem 2",
+      "problemIntro": "A clinic database has the tables doctor(did, name, specialty) and appointment(aid, did, patient_ref, booked_for, fee). appointment.did references doctor.did, and fee is NULL for appointments that have not been charged yet.",
+      "questionText": "One doctor has three appointments with the fees 60, NULL and 90. Which values do COUNT(fee) and AVG(fee) return for that doctor?",
+      "questionType": "Mcq",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "3 and 50",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "2 and 75",
+          "isCorrect": true,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "3 and 75",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "2 and 50",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ],
+      "gradeWeight": 4,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-06",
+      "problemNumber": 2,
+      "problemLabel": "Problem 2",
+      "problemIntro": "A clinic database has the tables doctor(did, name, specialty) and appointment(aid, did, patient_ref, booked_for, fee). appointment.did references doctor.did, and fee is NULL for appointments that have not been charged yet.",
+      "questionText": "Write a query that lists the appointments booked for January 2026 that have not been charged yet, latest first.",
+      "questionType": "FreeForm",
+      "unit": "SQL Basics",
+      "difficulty": "Easy",
+      "correctAnswer": "SELECT aid, did, booked_for\nFROM appointment\nWHERE booked_for BETWEEN DATE '2026-01-01' AND DATE '2026-01-31'\n  AND fee IS NULL\nORDER BY booked_for DESC;",
+      "answerFormat": "2 pts date range, 2 pts IS NULL, 2 pts ordering",
+      "options": [],
+      "gradeWeight": 6,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-07",
+      "problemNumber": 3,
+      "problemLabel": "Problem 3",
+      "problemIntro": "Relation R(A, B, C, D, E) has the functional dependencies A -> B, B -> C, CD -> E and E -> A.",
+      "questionText": "Compute {C, D}+ step by step and state whether {C, D} is a candidate key of R.",
+      "questionType": "FreeForm",
+      "unit": "Normalization",
+      "difficulty": "Medium",
+      "correctAnswer": "Start with {C, D}. CD -> E adds E, E -> A adds A, and A -> B adds B, giving {A, B, C, D, E}. The closure contains every attribute, so {C, D} is a superkey. C+ = {C} and D+ = {D} do not, so {C, D} is minimal and therefore a candidate key.",
+      "answerFormat": "4 pts closure steps, 2 pts minimality",
+      "options": [],
+      "gradeWeight": 6,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-08",
+      "problemNumber": 3,
+      "problemLabel": "Problem 3",
+      "problemIntro": "Relation R(A, B, C, D, E) has the functional dependencies A -> B, B -> C, CD -> E and E -> A.",
+      "questionText": "Which list contains exactly the candidate keys of R?",
+      "questionType": "Mcq",
+      "unit": "Normalization",
+      "difficulty": "Hard",
+      "options": [
+        {
+          "optionText": "{A, D} only",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "{A, D} and {C, D}",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "{A, D}, {B, D}, {C, D} and {D, E}",
+          "isCorrect": true,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "{D} only",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ],
+      "gradeWeight": 5,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-09",
+      "problemNumber": 3,
+      "problemLabel": "Problem 3",
+      "problemIntro": "Relation R(A, B, C, D, E) has the functional dependencies A -> B, B -> C, CD -> E and E -> A.",
+      "questionText": "What is the highest normal form that R satisfies?",
+      "questionType": "Mcq",
+      "unit": "Normalization",
+      "difficulty": "Hard",
+      "options": [
+        {
+          "optionText": "1NF only",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "2NF",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "3NF",
+          "isCorrect": true,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "BCNF",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ],
+      "gradeWeight": 5,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-10",
+      "problemNumber": 3,
+      "problemLabel": "Problem 3",
+      "problemIntro": "Relation R(A, B, C, D, E) has the functional dependencies A -> B, B -> C, CD -> E and E -> A.",
+      "questionText": "Decompose R into BCNF, starting with the dependency A -> B. Show each step, and state whether the result is lossless and whether it preserves all the given dependencies.",
+      "questionType": "FreeForm",
+      "unit": "Normalization",
+      "difficulty": "Hard",
+      "correctAnswer": "A -> B violates BCNF because A+ = {A, B, C} is not all of R. Split R into R1(A, B, C) and R2(A, D, E). In R1, B -> C violates BCNF, giving (B, C) and (A, B). In R2, E -> A holds and E is not a key of R2, giving (A, E) and (D, E). The result (A, B), (B, C), (A, E), (D, E) is lossless, because each split shares a key of one of its parts. It does not preserve CD -> E, which no single relation contains.",
+      "answerFormat": "2 pts first split, 4 pts further splits, 2 pts lossless, 2 pts dependency preservation",
+      "options": [],
+      "gradeWeight": 10,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-11",
+      "problemNumber": 4,
+      "problemLabel": "Problem 4",
+      "problemIntro": "Consider the schedule S: R1(X), R2(Y), W2(X), R3(X), W1(Y), C1, W3(Z), C2, C3. Ri(Q) and Wi(Q) mean that transaction Ti reads or writes item Q, and Ci means that Ti commits.",
+      "questionText": "List the edges of the precedence graph of S with the conflicting operations that cause them, and decide whether S is conflict serializable.",
+      "questionType": "FreeForm",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Medium",
+      "correctAnswer": "T1 -> T2 from R1(X) before W2(X). T2 -> T3 from W2(X) before R3(X). T2 -> T1 from R2(Y) before W1(Y). The edges T1 -> T2 and T2 -> T1 form a cycle, so S is not conflict serializable.",
+      "answerFormat": "2 pts per edge, 2 pts conclusion",
+      "options": [],
+      "gradeWeight": 8,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-12",
+      "problemNumber": 4,
+      "problemLabel": "Problem 4",
+      "problemIntro": "Consider the schedule S: R1(X), R2(Y), W2(X), R3(X), W1(Y), C1, W3(Z), C2, C3. Ri(Q) and Wi(Q) mean that transaction Ti reads or writes item Q, and Ci means that Ti commits.",
+      "questionText": "Which statement about S is correct?",
+      "questionType": "Mcq",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Hard",
+      "options": [
+        {
+          "optionText": "S is recoverable but not cascadeless",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "S is cascadeless but not recoverable",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "S is strict",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "S is not recoverable",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ],
+      "gradeWeight": 5,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-13",
+      "problemNumber": 4,
+      "problemLabel": "Problem 4",
+      "problemIntro": "Consider the schedule S: R1(X), R2(Y), W2(X), R3(X), W1(Y), C1, W3(Z), C2, C3. Ri(Q) and Wi(Q) mean that transaction Ti reads or writes item Q, and Ci means that Ti commits.",
+      "questionText": "Under strict two-phase locking, T3 would have to wait to read X until T2 commits or aborts.",
+      "questionType": "TrueFalse",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": false,
+          "orderIndex": 1
+        }
+      ],
+      "gradeWeight": 3,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-14",
+      "problemNumber": 4,
+      "problemLabel": "Problem 4",
+      "problemIntro": "Consider the schedule S: R1(X), R2(Y), W2(X), R3(X), W1(Y), C1, W3(Z), C2, C3. Ri(Q) and Wi(Q) mean that transaction Ti reads or writes item Q, and Ci means that Ti commits.",
+      "questionText": "Two transactions each update an account balance by reading it, computing a new value and writing it back. Explain how a lost update can happen at the READ COMMITTED isolation level, give an interleaving that shows it, and describe two ways to prevent it.",
+      "questionType": "FreeForm",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Hard",
+      "correctAnswer": "Both transactions read the balance 100 before either writes. T1 writes 95 and commits, then T2 writes 110 computed from its stale read and commits, so T1's change is lost. Interleaving: R1(B), R2(B), W1(B), C1, W2(B), C2. READ COMMITTED allows this because it only stops reads of uncommitted data. Prevention: compute the change inside a single UPDATE (SET balance = balance - 5), lock the row when reading it (for example SELECT ... FOR UPDATE), or run the transactions at the SERIALIZABLE level.",
+      "answerFormat": "3 pts explanation, 4 pts interleaving, 5 pts two prevention methods",
+      "options": [],
+      "gradeWeight": 12,
+      "hasFigures": false
+    },
+    {
+      "externalId": "f25-15",
+      "problemNumber": 5,
+      "problemLabel": "Problem 5",
+      "problemIntro": "",
+      "questionText": "Transactions T1 (timestamp 5) and T2 (timestamp 9) are running. T1 holds a lock on A and T2 holds a lock on B. T2 now requests A, and then T1 requests B. Describe what happens under wait-die and under wound-wait.",
+      "questionType": "FreeForm",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Medium",
+      "correctAnswer": "T1 is older because its timestamp is smaller. Under wait-die, the younger T2 requests A held by the older T1, so T2 dies: it aborts, releases B and later restarts with timestamp 9, and T1 then obtains B. Under wound-wait, the younger T2 waits for A; when the older T1 requests B, T1 wounds T2, which aborts and releases B, and T1 continues. In both schemes T2 is aborted and no deadlock forms.",
+      "answerFormat": "6 pts wait-die, 6 pts wound-wait",
+      "options": [],
+      "gradeWeight": 12,
+      "hasFigures": false
+    }
+  ]
+}

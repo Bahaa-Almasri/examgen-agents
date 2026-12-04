@@ -1,0 +1,73 @@
+"""Command-line entry point: python -m examgen <command> [options]."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Callable, Sequence
+
+from examgen import __version__
+
+DEFAULT_SAMPLE_COURSE = "db101"
+
+
+def _not_ready(command: str, phase: int) -> Callable[[argparse.Namespace], int]:
+    """Placeholder for commands that later build phases implement."""
+
+    def run(_args: argparse.Namespace) -> int:
+        print(f"'{command}' is not implemented yet (build phase {phase}).", file=sys.stderr)
+        return 1
+
+    return run
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m examgen",
+        description=(
+            "Multi-agent exam drafting service (LangChain + LangGraph). "
+            "Outputs are drafts for instructor review; nothing is ever published."
+        ),
+    )
+    parser.add_argument("--version", action="version", version=f"examgen {__version__}")
+    sub = parser.add_subparsers(dest="command", metavar="<command>", required=True)
+
+    p = sub.add_parser("ingest-sample", help="index the synthetic sample course shipped in sample_data/")
+    p.add_argument("--course", default=DEFAULT_SAMPLE_COURSE, help="sample course id (default: %(default)s)")
+    p.set_defaults(func=_not_ready("ingest-sample", 3))
+
+    p = sub.add_parser("ingest", help="index a course folder laid out like sample_data/<course>/")
+    p.add_argument("--course", required=True, help="course id")
+    p.add_argument("--dir", required=True, help="folder with course.json, lectures/, banks/, past_exams/")
+    p.set_defaults(func=_not_ready("ingest", 3))
+
+    p = sub.add_parser("demo", help="run one generation in-process and print every message and state change")
+    p.add_argument("--course", default=DEFAULT_SAMPLE_COURSE, help="course id (default: %(default)s)")
+    p.add_argument("--request", required=True, help="path to a generation request JSON file")
+    verbosity = p.add_mutually_exclusive_group()
+    verbosity.add_argument("--verbose", action="store_true", help="print full message contents")
+    verbosity.add_argument("--quiet", action="store_true", help="print node names only")
+    p.set_defaults(func=_not_ready("demo", 6))
+
+    p = sub.add_parser("serve", help="start the HTTP API (single worker)")
+    p.add_argument("--host", default=None, help="bind address (default: HOST from .env)")
+    p.add_argument("--port", type=int, default=None, help="port (default: PORT from .env)")
+    p.set_defaults(func=_not_ready("serve", 8))
+
+    p = sub.add_parser("eval", help="run the evaluation suite and write docs/evaluation.md")
+    p.add_argument("--course", default=DEFAULT_SAMPLE_COURSE, help="course id (default: %(default)s)")
+    p.set_defaults(func=_not_ready("eval", 9))
+
+    p = sub.add_parser("export-schema", help="write the HTTP contract's JSON Schema to contract/schema/")
+    p.set_defaults(func=_not_ready("export-schema", 1))
+
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

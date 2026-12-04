@@ -1,0 +1,25 @@
+# Secrets: only .env.example is committed
+.env
+
+# Runtime data (Chroma index, registry, downloaded embedding models)
+data/
+
+# Local environment, caches and scratch files
+.venv/
+.cache/
+.tmp/
+out/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -112,6 +112,7 @@ class SourceRef(BaseModel):
     location: Optional[str] = None
     unit: Optional[str] = None
     set_id: Optional[str] = None         # question sources only
+    text: str = ""                       # the snippet the tool returned, shown to later agents
 
 
 class ExamGenState(BaseModel):

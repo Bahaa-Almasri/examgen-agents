@@ -1,0 +1,202 @@
+"""Chat model and embeddings factories, the shared rate limiter, and retries for transient LLM errors.
+
+Changing the model or provider is a ``.env`` edit (``LLM_PROVIDER``, ``LLM_MODEL``), never a code change.
+Free tiers allow only a few requests per minute, so every chat model shares one client-side rate limiter
+(``LLM_MAX_RPM``) and every call goes through ``invoke_with_retry``, which backs off on 429 and 5xx errors.
+"""
+
+from __future__ import annotations
+
+import logging
+import random
+import re
+import threading
+import time
+from collections.abc import Callable
+from functools import lru_cache
+from typing import Any, Literal
+
+from langchain.chat_models import init_chat_model
+from langchain_core.embeddings import Embeddings
+from langchain_core.language_models import BaseChatModel
+from langchain_core.rate_limiters import InMemoryRateLimiter
+
+from examgen.config import Settings
+
+log = logging.getLogger(__name__)
+
+Role = Literal["analyst", "planner", "author", "reviewer"]
+
+#: Sampling temperature per agent: deterministic gatekeeping and review, some variety when writing.
+AGENT_TEMPERATURES: dict[Role, float] = {"analyst": 0.0, "planner": 0.3, "author": 0.7, "reviewer": 0.0}
+
+REQUEST_TIMEOUT_SECONDS = 120
+GOOGLE_EMBEDDINGS_DEFAULT = "gemini-embedding-001"
+
+
+class LLMConfigError(RuntimeError):
+    """The LLM is not configured (missing model id or API key). The message is safe to show."""
+
+
+class LLMUnavailableError(RuntimeError):
+    """The LLM kept failing with transient errors (rate limits, outages). The message is safe to show."""
+
+
+# --------------------------------------------------------------------------------------------------
+# Chat models
+# --------------------------------------------------------------------------------------------------
+
+_limiters: dict[int, InMemoryRateLimiter] = {}
+_limiters_lock = threading.Lock()
+
+
+def get_rate_limiter(max_rpm: int) -> InMemoryRateLimiter:
+    """One process-wide limiter per RPM value: the quota belongs to the API key, not to an agent."""
+    with _limiters_lock:
+        if max_rpm not in _limiters:
+            _limiters[max_rpm] = InMemoryRateLimiter(
+                requests_per_second=max_rpm / 60, check_every_n_seconds=0.1, max_bucket_size=1)
+        return _limiters[max_rpm]
+
+
+def make_chat_model(settings: Settings, temperature: float) -> BaseChatModel:
+    """A chat model from settings. Raises LLMConfigError when the model or key is missing."""
+    if not settings.llm_model:
+        raise LLMConfigError("LLM_MODEL is not set. Put a model id in .env (see README).")
+    kwargs: dict[str, Any] = {}
+    if settings.llm_provider == "google_genai":
+        if settings.google_api_key is None or not settings.google_api_key.get_secret_value():
+            raise LLMConfigError("GOOGLE_API_KEY is not set. Put your Gemini API key in .env (see README).")
+        kwargs.update(google_api_key=settings.google_api_key.get_secret_value(),
+                      max_retries=1,  # backoff is handled by invoke_with_retry
+                      timeout=REQUEST_TIMEOUT_SECONDS)
+    return init_chat_model(model=settings.llm_model, model_provider=settings.llm_provider,
+                           temperature=temperature, rate_limiter=get_rate_limiter(settings.llm_max_rpm), **kwargs)
+
+
+def structured_output_kwargs(settings: Settings) -> dict[str, Any]:
+    """Extra arguments for ``with_structured_output``: Gemini uses its native JSON-schema mode."""
+    return {"method": "json_schema"} if settings.llm_provider == "google_genai" else {}
+
+
+class ChatModelFactory:
+    """Chat models per agent role, created on first use and cached."""
+
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+        self._models: dict[Role, BaseChatModel] = {}
+        self._lock = threading.Lock()
+
+    def __call__(self, role: Role) -> BaseChatModel:
+        with self._lock:
+            if role not in self._models:
+                self._models[role] = make_chat_model(self.settings, AGENT_TEMPERATURES[role])
+            return self._models[role]
+
+
+# --------------------------------------------------------------------------------------------------
+# Retries
+# --------------------------------------------------------------------------------------------------
+
+_TRANSIENT_MARKERS = ("429", "RESOURCE_EXHAUSTED", "rate limit", "quota", "500", "502", "503", "504",
+                      "UNAVAILABLE", "INTERNAL", "DEADLINE_EXCEEDED", "overloaded", "timed out", "timeout")
+_DAILY_QUOTA_MARKERS = ("PerDay", "per day", "per_day", "daily")
+_RETRY_DELAY = re.compile(r"retry(?:Delay|_delay| in)?\W{0,12}(\d+(?:\.\d+)?)\s*s", re.IGNORECASE)
+
+
+def _status_code(exc: BaseException) -> int | None:
+    for attr in ("status_code", "code", "status"):
+        value = getattr(exc, attr, None)
+        if isinstance(value, int):
+            return value
+    response = getattr(exc, "response", None)
+    value = getattr(response, "status_code", None)
+    return value if isinstance(value, int) else None
+
+
+def is_transient(exc: BaseException) -> bool:
+    """True for errors worth retrying: rate limits, server errors, timeouts, dropped connections."""
+    if isinstance(exc, (TimeoutError, ConnectionError)):
+        return True
+    code = _status_code(exc)
+    if code is not None:
+        return code == 429 or 500 <= code < 600
+    text = f"{type(exc).__name__}: {exc}"
+    return any(marker.lower() in text.lower() for marker in _TRANSIENT_MARKERS)
+
+
+def is_daily_quota(exc: BaseException) -> bool:
+    """True when a rate-limit error is about the daily quota: waiting minutes will not help."""
+    text = str(exc)
+    return is_transient(exc) and any(marker.lower() in text.lower() for marker in _DAILY_QUOTA_MARKERS)
+
+
+def suggested_delay(exc: BaseException) -> float | None:
+    """The server's suggested wait ("retry in 37s", "retryDelay": "37s"), if it gave one."""
+    match = _RETRY_DELAY.search(str(exc))
+    return float(match.group(1)) if match else None
+
+
+def invoke_with_retry(runnable: Any, value: Any, *, attempts: int = 4, base_delay: float = 2.0,
+                      max_delay: float = 60.0, sleep: Callable[[float], None] = time.sleep) -> Any:
+    """``runnable.invoke(value)`` with exponential backoff and jitter on transient errors.
+
+    Non-transient errors propagate unchanged. When transient errors persist, or the daily quota is used
+    up, raises LLMUnavailableError with a message that is safe to show to callers.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            return runnable.invoke(value)
+        except Exception as exc:
+            if not is_transient(exc):
+                raise
+            if is_daily_quota(exc):
+                raise LLMUnavailableError(
+                    "The language model's daily free-tier quota is used up. Try again tomorrow or use "
+                    "another API key.") from exc
+            if attempt == attempts:
+                raise LLMUnavailableError(
+                    "The language model is unavailable (rate limit or outage). Try again later.") from exc
+            delay = min(max_delay, base_delay * 2 ** (attempt - 1)) * (0.5 + random.random() / 2)
+            delay = min(max_delay, max(delay, suggested_delay(exc) or 0.0))
+            log.warning("Transient LLM error (attempt %d/%d), retrying in %.1fs: %s",
+                        attempt, attempts, delay, type(exc).__name__)
+            sleep(delay)
+    raise AssertionError("unreachable")
+
+
+# --------------------------------------------------------------------------------------------------
+# Embeddings
+# --------------------------------------------------------------------------------------------------
+
+
+def embeddings_model_name(settings: Settings) -> str:
+    """The embedding model actually used for the configured provider."""
+    if settings.embeddings_provider == "google" and settings.embeddings_model.startswith("BAAI/"):
+        return GOOGLE_EMBEDDINGS_DEFAULT
+    return settings.embeddings_model
+
+
+def embeddings_id(settings: Settings) -> str:
+    """Identifies the embedding space (stored with the index; a different id means re-index)."""
+    return f"{settings.embeddings_provider}:{embeddings_model_name(settings)}"
+
+
+def make_embeddings(settings: Settings) -> Embeddings:
+    """The configured embedding model, cached per process. FastEmbed models download to DATA_DIR/models."""
+    api_key = settings.google_api_key.get_secret_value() if settings.google_api_key else None
+    return _embeddings(settings.embeddings_provider, embeddings_model_name(settings), str(settings.models_dir),
+                       api_key)
+
+
+@lru_cache(maxsize=4)
+def _embeddings(provider: str, model: str, cache_dir: str, api_key: str | None) -> Embeddings:
+    if provider == "fastembed":
+        from langchain_community.embeddings import FastEmbedEmbeddings
+
+        return FastEmbedEmbeddings(model_name=model, cache_dir=cache_dir)
+    if not api_key:
+        raise LLMConfigError("EMBEDDINGS_PROVIDER=google needs GOOGLE_API_KEY in .env.")
+    from langchain_google_genai import GoogleGenerativeAIEmbeddings
+
+    return GoogleGenerativeAIEmbeddings(model=model, google_api_key=api_key)

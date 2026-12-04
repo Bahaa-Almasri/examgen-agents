@@ -21,5 +21,7 @@ def make_check_novelty(ctx: ToolContext) -> BaseTool:
     - Returns ``to_tool_json(list[NoveltyMatch])``, one per item, in input order. ``maxSimilarity`` and
       ``verdict`` (via ``novelty_verdict``) describe the closest Bank/PastExam question; near-duplicates
       among the other items or ``alreadyOnExam`` go in ``duplicateOf`` / ``duplicateSimilarity``.
+    - Compares texts after ``contract.strip_placeholders`` (stored questions and ``alreadyOnExam`` alike), so
+      ``[[name:value]]`` placeholders do not distort the similarity.
     """
     raise NotImplementedError("check_novelty is not implemented yet (novelty & demo workstream)")

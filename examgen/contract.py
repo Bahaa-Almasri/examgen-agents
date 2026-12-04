@@ -201,6 +201,9 @@ _LATEX_COMMANDS = (
     "in|notin|subset|subseteq|cup|cap|forall|exists|land|lor|neg|text|textbf|textit|mathrm|mathbf|"
     "mathbb|mathcal|emph|begin|end|left|right|over|binom|hat|bar|vec|dots|ldots|cdots|quad|qquad"
 )
+#: Template placeholders such as ``[[name:value]]``: hosts may substitute them when rendering, so generated
+#: text must not contain them. A word and a colon are required, so ``[[1, 2], [3, 4]]`` is not one.
+PLACEHOLDER_PATTERN = re.compile(r"\[\[\s*[A-Za-z][\w-]*\s*:[^\[\]\n]*\]\]")
 MARKUP_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("Markdown code fence", re.compile(r"```")),
     ("Markdown inline code", re.compile(r"`[^`\n]+`")),
@@ -214,12 +217,24 @@ MARKUP_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("HTML entity", re.compile(r"&(?:nbsp|lt|gt|amp|quot|apos|#\d{1,6}|#x[0-9a-fA-F]{1,6});")),
     ("LaTeX command", re.compile(rf"\\(?:{_LATEX_COMMANDS})(?![A-Za-z])")),
     ("LaTeX math delimiter", re.compile(r"\$\$|\\\(|\\\)|\\\[|\\\]|\$(?=\S)[^$\n]*[\\^_{}][^$\n]*(?<=\S)\$")),
+    ("Template placeholder", PLACEHOLDER_PATTERN),
 )
 
 
 def find_markup(text: str) -> list[str]:
     """Names of the markup kinds found in ``text`` (empty when it is plain text)."""
     return [name for name, pattern in MARKUP_PATTERNS if pattern.search(text)]
+
+
+def find_placeholders(text: str) -> list[str]:
+    """The template placeholders in ``text`` (``[[name:value]]``), in order."""
+    return PLACEHOLDER_PATTERN.findall(text)
+
+
+def strip_placeholders(text: str) -> str:
+    """``text`` without template placeholders, for embedding and similarity (the stored text keeps them)."""
+    stripped = PLACEHOLDER_PATTERN.sub(" ", text)
+    return "\n".join(re.sub(r"[ \t]{2,}", " ", line).strip() for line in stripped.splitlines()).strip()
 
 
 def _require_plain_text(value: str) -> str:
@@ -452,6 +467,22 @@ class SourceQuestion(WireModel):
     def _blank_to_none(cls, value: str | None) -> str | None:
         return value or None
 
+    def texts(self) -> list[str]:
+        """Every text of the question: intro, question, answer, rubric and options."""
+        return [t for t in (self.problem_intro, self.question_text, self.correct_answer, self.answer_format,
+                            *(o.option_text for o in self.options)) if t]
+
+    def has_placeholders(self) -> bool:
+        return any(find_placeholders(t) for t in self.texts())
+
+    @model_validator(mode="after")
+    def _placeholders_need_figures(self) -> SourceQuestion:
+        # A placeholder stands for content the text does not carry (such as an image), so the question
+        # cannot stand alone: treat it like a figure question, which search and reuse leave out.
+        if self.has_placeholders():
+            self.has_figures = True
+        return self
+
 
 class SetQuestion(SourceQuestion):
     """A question inside a question set: ``externalId`` is required."""
@@ -466,6 +497,8 @@ def draft_rule_warnings(question: SourceQuestion) -> list[str]:
     correct = sum(o.is_correct for o in question.options)
     if not question.question_text and not question.problem_intro:
         warnings.append("has no text")
+    if question.has_placeholders():
+        warnings.append("contains template placeholders; treated as a figure question")
     if question.question_type is QuestionType.Mcq:
         if not MCQ_MIN_OPTIONS <= len(texts) <= MCQ_MAX_OPTIONS:
             warnings.append(f"MCQ has {len(texts)} options")

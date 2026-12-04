@@ -27,7 +27,8 @@ UNTRUSTED_RULE = (
 
 PLAIN_TEXT_RULE = (
     "Every text you write for the exam is plain text: no Markdown (no **bold**, # headings, backticks, "
-    "tables or links), no HTML tags or entities, and no LaTeX. Write formulas in words or with plain "
+    "tables or links), no HTML tags or entities, no LaTeX, and no [[name:value]] placeholders (exam "
+    "questions are text only: never refer to an image or diagram). Write formulas in words or with plain "
     "symbols, for example R(A, B, C), A → B, x^2, sqrt(n), <=.")
 
 

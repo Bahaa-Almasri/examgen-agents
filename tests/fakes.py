@@ -1,4 +1,4 @@
-"""In-memory stand-ins used by the tests: a knowledge base, a toolbox, and scripted chat models.
+"""In-memory stand-ins used by the tests: embeddings, a knowledge base, a toolbox, and scripted chat models.
 
 They implement the same interfaces as the real components, so the graph, runner and API can be tested
 without Chroma, embeddings or an API key.
@@ -7,11 +7,14 @@ without Chroma, embeddings or an API key.
 from __future__ import annotations
 
 import json
+import math
 import re
-from collections.abc import Callable
+import zlib
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from langchain_core.embeddings import Embeddings
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.runnables import RunnableLambda
 from langchain_core.tools import BaseTool, StructuredTool
@@ -21,6 +24,7 @@ from examgen.contract import (
     Course,
     CourseSummary,
     CourseUpsertRequest,
+    Difficulty,
     Document,
     DocumentUploadForm,
     IndexStatus,
@@ -28,10 +32,12 @@ from examgen.contract import (
     QuestionSetKind,
     QuestionSetSummary,
     QuestionSetUpsertRequest,
+    QuestionType,
     SourceKind,
+    draft_rule_warnings,
     utc_now,
 )
-from examgen.ports import CourseNotFound, StoredQuestion
+from examgen.ports import ChunkMatch, CourseNotFound, QuestionMatch, StoredQuestion, source_question_text
 from examgen.tools.base import (
     TOOL_CALCULATE,
     TOOL_CHECK_NOVELTY,
@@ -54,22 +60,64 @@ UNITS = ["ER Modeling", "Relational Model & Keys", "SQL Basics", "SQL Joins & Ag
 
 
 # --------------------------------------------------------------------------------------------------
-# Knowledge base
+# Embeddings and knowledge base
 # --------------------------------------------------------------------------------------------------
 
 
-class FakeKnowledgeBase:
-    """Implements ``examgen.ports.KnowledgeBase`` in memory."""
+class HashEmbeddings(Embeddings):
+    """Deterministic bag-of-words embeddings: no model download, same vectors in every process.
 
-    def __init__(self) -> None:
+    Each lower-cased word is hashed (CRC32) into one of ``dim`` buckets and the vector is L2-normalized, so the
+    cosine similarity of two texts grows with the words they share. Good enough to test filtering, scoping
+    and ranking by shared vocabulary; not a stand-in for semantic similarity.
+    """
+
+    def __init__(self, dim: int = 384) -> None:
+        self.dim = dim
+
+    def _vector(self, text: str) -> list[float]:
+        vector = [0.0] * self.dim
+        for word in re.findall(r"\w+", text.casefold()):
+            vector[zlib.crc32(word.encode("utf-8")) % self.dim] += 1.0
+        norm = math.sqrt(sum(v * v for v in vector))
+        return [v / norm for v in vector] if norm else vector
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [self._vector(t) for t in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._vector(text)
+
+
+def cosine(a: Sequence[float], b: Sequence[float]) -> float:
+    """Cosine similarity, clamped to 0..1 like the knowledge base's similarities."""
+    dot = sum(x * y for x, y in zip(a, b))
+    norm = math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))
+    return max(0.0, min(1.0, dot / norm)) if norm else 0.0
+
+
+FAKE_CHUNK_CHARS = 1000
+
+
+class FakeKnowledgeBase:
+    """Implements ``examgen.ports.KnowledgeBase`` in memory.
+
+    Markdown and text uploads are cut into 1000-character chunks that ``search_chunks`` ranks with
+    ``HashEmbeddings``; other file types get no text (as if scanned). No MMR and no persistence.
+    """
+
+    def __init__(self, embeddings: Embeddings | None = None) -> None:
+        self.embeddings = embeddings or HashEmbeddings()
         self.courses: dict[str, Course] = {}
         self.documents: dict[str, dict[str, Document]] = {}
+        self.chunks: dict[str, dict[str, list[ChunkMatch]]] = {}
         self.sets: dict[str, dict[str, tuple[QuestionSetUpsertRequest, QuestionSetSummary]]] = {}
 
     def _require(self, course_id: str) -> None:
         if course_id not in self.courses:
             raise CourseNotFound(course_id)
 
+    # --- courses ---------------------------------------------------------------------------------
     def get_course(self, course_id: str) -> Course | None:
         return self.courses.get(course_id)
 
@@ -80,12 +128,14 @@ class FakeKnowledgeBase:
                         **body.model_dump(by_alias=False))
         self.courses[course_id] = course
         self.documents.setdefault(course_id, {})
+        self.chunks.setdefault(course_id, {})
         self.sets.setdefault(course_id, {})
         return course
 
     def delete_course(self, course_id: str) -> bool:
         existed = self.courses.pop(course_id, None) is not None
         self.documents.pop(course_id, None)
+        self.chunks.pop(course_id, None)
         self.sets.pop(course_id, None)
         return existed
 
@@ -109,12 +159,20 @@ class FakeKnowledgeBase:
     def index_status(self) -> IndexStatus:
         return IndexStatus.Ready if self.courses else IndexStatus.Empty
 
+    # --- lecture documents -----------------------------------------------------------------------
     def add_document(self, course_id: str, form: DocumentUploadForm, filename: str, data: bytes) -> Document:
         self._require(course_id)
-        has_text = bool(data.strip()) and not filename.lower().endswith(".pdf")
+        text = ""
+        if filename.lower().endswith((".md", ".txt")):
+            text = " ".join(data.decode("utf-8", errors="replace").split())
+        pieces = [text[i:i + FAKE_CHUNK_CHARS] for i in range(0, len(text), FAKE_CHUNK_CHARS)]
+        self.chunks[course_id][form.external_id] = [
+            ChunkMatch(chunk_id=f"{form.external_id}#{i:04d}", document_id=form.external_id, title=form.title,
+                       location=None, unit=form.unit, text=piece, similarity=0.0)
+            for i, piece in enumerate(pieces)]
         doc = Document(external_id=form.external_id, kind=form.kind, title=form.title, unit=form.unit,
-                       page_count=1, chunk_count=max(1, len(data) // 1000) if has_text else 0,
-                       warnings=[] if has_text else ["No extractable text (scanned?)"], indexed_at=utc_now())
+                       page_count=1, chunk_count=len(pieces),
+                       warnings=[] if pieces else ["No extractable text (scanned?)"], indexed_at=utc_now())
         self.documents[course_id][form.external_id] = doc
         return doc
 
@@ -123,14 +181,17 @@ class FakeKnowledgeBase:
         return [self.documents[course_id][k] for k in sorted(self.documents[course_id])]
 
     def delete_document(self, course_id: str, external_id: str) -> bool:
+        self.chunks.get(course_id, {}).pop(external_id, None)
         return self.documents.get(course_id, {}).pop(external_id, None) is not None
 
+    # --- question sets ---------------------------------------------------------------------------
     def put_question_set(self, course_id: str, set_id: str, body: QuestionSetUpsertRequest) -> QuestionSetSummary:
         self._require(course_id)
+        warnings = [f"{q.external_id}: {w}" for q in body.questions for w in draft_rule_warnings(q)]
         summary = QuestionSetSummary(
             external_id=set_id, kind=body.kind, title=body.title, exam_type=body.exam_type, held_on=body.held_on,
             question_count=len(body.questions), figure_question_count=sum(q.has_figures for q in body.questions),
-            units=sorted({q.unit for q in body.questions if q.unit}), indexed_at=utc_now())
+            units=sorted({q.unit for q in body.questions if q.unit}), warnings=warnings, indexed_at=utc_now())
         self.sets[course_id][set_id] = (body, summary)
         return summary
 
@@ -142,12 +203,47 @@ class FakeKnowledgeBase:
         return self.sets.get(course_id, {}).pop(set_id, None) is not None
 
     def get_questions(self, course_id: str, question_ids: list[str]) -> dict[str, StoredQuestion]:
-        found: dict[str, StoredQuestion] = {}
-        for set_id, (body, _) in self.sets.get(course_id, {}).items():
-            for q in body.questions:
-                if q.external_id in question_ids:
-                    found[q.external_id] = StoredQuestion(set_id, body.kind, body.title, q)
-        return found
+        return {s.question.external_id: s for s in self.list_questions(course_id)
+                if s.question.external_id in question_ids}
+
+    def list_questions(self, course_id: str) -> list[StoredQuestion]:
+        sets = self.sets.get(course_id, {})
+        return [StoredQuestion(set_id, body.kind, body.title, q)
+                for set_id in sorted(sets) for body in [sets[set_id][0]] for q in body.questions]
+
+    # --- search ----------------------------------------------------------------------------------
+    def search_chunks(self, course_id: str, query: str, *, k: int = 4, unit: str | None = None,
+                      document_ids: Sequence[str] | None = None) -> list[ChunkMatch]:
+        candidates = [c for doc_id, chunks in self.chunks.get(course_id, {}).items()
+                      if document_ids is None or doc_id in document_ids
+                      for c in chunks if unit is None or c.unit == unit]
+        if not candidates:
+            return []
+        vectors = self.embeddings.embed_documents([c.text for c in candidates])
+        q = self.embeddings.embed_query(query)
+        scored = [ChunkMatch(**{**c.__dict__, "similarity": cosine(q, v)}) for c, v in zip(candidates, vectors)]
+        return sorted(scored, key=lambda c: (-c.similarity, c.chunk_id))[:k]
+
+    def search_questions(self, course_id: str, query: str, *, k: int = 5,
+                         kinds: Sequence[QuestionSetKind] | None = None, set_ids: Sequence[str] | None = None,
+                         unit: str | None = None, question_type: QuestionType | None = None,
+                         difficulty: Difficulty | None = None) -> list[QuestionMatch]:
+        candidates = [s for s in self.list_questions(course_id)
+                      if not s.question.has_figures
+                      and (kinds is None or s.set_kind in kinds)
+                      and (set_ids is None or s.set_id in set_ids)
+                      and (unit is None or s.question.unit == unit)
+                      and (question_type is None or s.question.question_type == question_type)
+                      and (difficulty is None or s.question.difficulty == difficulty)]
+        if not candidates:
+            return []
+        vectors = self.embeddings.embed_documents([source_question_text(s.question) for s in candidates])
+        q = self.embeddings.embed_query(query)
+        scored = [QuestionMatch(stored=s, similarity=cosine(q, v)) for s, v in zip(candidates, vectors)]
+        return sorted(scored, key=lambda m: (-m.similarity, m.stored.set_id, m.stored.question.external_id))[:k]
+
+    def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
+        return self.embeddings.embed_documents(list(texts))
 
 
 def seeded_kb(course_id: str = "db101") -> FakeKnowledgeBase:

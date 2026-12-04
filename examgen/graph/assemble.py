@@ -58,7 +58,7 @@ from examgen.graph.schemas import (
     problem_warnings,
 )
 from examgen.graph.state import SourceRef
-from examgen.ports import StoredQuestion
+from examgen.ports import StoredQuestion, question_embedding_text
 from examgen.tools.base import NoveltyItem, NoveltyMatch
 
 DEFAULT_ANSWER_SPACE_LINES = 6
@@ -169,9 +169,8 @@ class Assembled:
 
 
 def novelty_text(question: DraftedQuestion) -> str:
-    """The text compared for novelty: the question and its options (not the shared intro)."""
-    options = " | ".join(o.text for o in question.options)
-    return clip(f"{question.question_text}\n{options}" if options else question.question_text, 8000)
+    """The text compared for novelty, built like indexed questions (``ports.question_embedding_text``)."""
+    return clip(question_embedding_text(question.question_text, [o.text for o in question.options]), 8000)
 
 
 def _citation(ref: SourceRef) -> dict | None:

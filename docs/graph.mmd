@@ -1,0 +1,64 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	load_context(load_context)
+	intake(intake)
+	finish_clarify(finish_clarify)
+	finish_reject(finish_reject)
+	planner_prepare(planner_prepare)
+	planner(planner)
+	planner_tools(planner_tools)
+	plan_finalize(plan_finalize)
+	author_prepare(author_prepare)
+	author(author)
+	author_tools(author_tools)
+	author_finalize(author_finalize)
+	reviewer_prepare(reviewer_prepare)
+	reviewer(reviewer)
+	reviewer_tools(reviewer_tools)
+	review_finalize(review_finalize)
+	queue_revisions(queue_revisions)
+	interpret_feedback(interpret_feedback)
+	assemble(assemble)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> load_context;
+	author -. &nbsp;done&nbsp; .-> author_finalize;
+	author -. &nbsp;tools&nbsp; .-> author_tools;
+	author_finalize -.-> author_prepare;
+	author_finalize -.-> reviewer_prepare;
+	author_prepare --> author;
+	author_tools -. &nbsp;agent&nbsp; .-> author;
+	author_tools -. &nbsp;done&nbsp; .-> author_finalize;
+	intake -.-> finish_clarify;
+	intake -.-> finish_reject;
+	intake -.-> planner_prepare;
+	interpret_feedback -.-> author_prepare;
+	interpret_feedback -.-> finish_clarify;
+	interpret_feedback -.-> planner_prepare;
+	load_context -.-> finish_clarify;
+	load_context -.-> intake;
+	load_context -.-> interpret_feedback;
+	plan_finalize --> author_prepare;
+	planner -. &nbsp;done&nbsp; .-> plan_finalize;
+	planner -. &nbsp;tools&nbsp; .-> planner_tools;
+	planner_prepare --> planner;
+	planner_tools -. &nbsp;done&nbsp; .-> plan_finalize;
+	planner_tools -. &nbsp;agent&nbsp; .-> planner;
+	queue_revisions --> author_prepare;
+	review_finalize -.-> assemble;
+	review_finalize -.-> queue_revisions;
+	reviewer -. &nbsp;done&nbsp; .-> review_finalize;
+	reviewer -. &nbsp;tools&nbsp; .-> reviewer_tools;
+	reviewer_prepare --> reviewer;
+	reviewer_tools -. &nbsp;done&nbsp; .-> review_finalize;
+	reviewer_tools -. &nbsp;agent&nbsp; .-> reviewer;
+	assemble --> __end__;
+	finish_clarify --> __end__;
+	finish_reject --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

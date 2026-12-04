@@ -116,3 +116,14 @@ def export_mermaid(graph: CompiledStateGraph, path: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(graph.get_graph().draw_mermaid(), encoding="utf-8")
     return path
+
+
+def structure_graph() -> CompiledStateGraph:
+    """The graph with inert dependencies: for drawing its structure, never for running it."""
+    from examgen.config import Settings
+
+    def no_llm(role: str) -> Any:
+        raise RuntimeError("structure_graph() cannot run generations")
+
+    return build_graph(GraphDeps(settings=Settings(_env_file=None), kb=None,  # type: ignore[arg-type]
+                                 llm_factory=no_llm))

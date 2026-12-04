@@ -346,6 +346,7 @@ def test_distribute_marks_sums_exactly(weights, total, expected):
     (lambda: free_form(options=[{"text": "x", "is_correct": True}]), "no options"),
     (lambda: mcq(question_text="Which **dependency** holds?"), "question_text must be plain text"),
     (lambda: free_form(correct_answer="$x^2$"), "correct_answer must be plain text"),
+    (lambda: mcq(question_text="Using [[chart:c1]], which dependency holds?"), "Template placeholder"),
 ])
 def test_drafted_question_rules(build, match):
     with pytest.raises(ValidationError, match=match):

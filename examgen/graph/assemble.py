@@ -30,6 +30,7 @@ from pydantic import ValidationError
 from examgen.config import Settings
 from examgen.contract import (
     CHUNK_ID_PATTERN,
+    PLACEHOLDER_PATTERN,
     BlueprintAdherence,
     BlueprintCounts,
     ExamDraft,
@@ -43,6 +44,7 @@ from examgen.contract import (
     draft_rule_warnings,
     find_markup,
     is_valid_external_id,
+    strip_placeholders,
 )
 from examgen.graph.schemas import (
     Blueprint,
@@ -117,6 +119,8 @@ def to_plain_text(text: str) -> str:
         text = re.sub(r"</?[A-Za-z][A-Za-z0-9]*(?:\s+[A-Za-z_:][-\w:.]*\s*=\s*(?:\"[^\"]*\"|'[^']*'))*\s*/?>", "", text)
         text = html.unescape(text)
         text = _strip_latex(text)
+        if PLACEHOLDER_PATTERN.search(text):
+            text = strip_placeholders(text)
     if find_markup(text):          # last resort: drop the characters that still form markup
         text = text.replace("`", "'").replace("**", "").replace("__", "").replace("$", "").replace("\\", "")
         text = re.sub(r"[<>]", " ", text) if "HTML tag" in find_markup(text) else text

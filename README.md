@@ -164,8 +164,13 @@ names, PascalCase enum values, and exact limits. `contract/schema/` holds the JS
 (`python -m examgen export-schema`; a test fails if the files are stale), and `contract/examples/` holds
 request and response fixtures that the tests validate.
 
-Generated text is plain text only: no Markdown, HTML or LaTeX. Marks are decimals with at most 2 places, and a
-draft's `gradeWeight`s always sum exactly to the requested `totalMarks`.
+Generated text is plain text only: no Markdown, HTML, LaTeX or `[[name:value]]` template placeholders. Marks
+are decimals with at most 2 places, and a draft's `gradeWeight`s always sum exactly to the requested
+`totalMarks`.
+
+Ingested questions whose text contains a template placeholder are treated as figure questions
+(`hasFigures`): they stay out of search results and bank reuse, still count for novelty checks, and are
+reported in the question set's `warnings`.
 
 ## Tests
 

@@ -156,6 +156,8 @@ def test_markup_is_removed_mechanically():
     for text in ["\\begin{array} a \\end{array}", "<span class='x'>a</span>", "$$ a $$", "a | b\n--- | ---"]:
         assert find_markup(to_plain_text(text)) == [], text
     assert to_plain_text("A → B, x <= 3, 50% & more") == "A → B, x <= 3, 50% & more"      # plain stays
+    assert to_plain_text("Using [[chart:c1]] and **R**, find the key.") == "Using and R, find the key."
+    assert to_plain_text("M = [[1, 2], [3, 4]]") == "M = [[1, 2], [3, 4]]"
 
 
 def test_too_similar_and_duplicates_become_issues_and_block_approval():

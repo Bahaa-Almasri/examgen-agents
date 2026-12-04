@@ -343,6 +343,8 @@ MARKUP = [
     "A &amp; B",
     "See [the notes](http://example.org).",
     "| a | b |\n|---|---|\n| 1 | 2 |",
+    "Use the chart [[chart:c-17]] to answer.",
+    "[[ ref : q 1 ]] Which key?",
 ]
 PLAIN = [
     "SELECT name, COUNT(*)\nFROM t\nWHERE a<b AND c>d\nGROUP BY name;",
@@ -352,6 +354,8 @@ PLAIN = [
     "Evaluate 2**3 + 4**2.",
     "A  | B\n---+---\n1  | 2",
     "- first item\n- second item",
+    "Let M = [[1, 2], [3, 4]]. What is M[0][1]?",
+    "Seed the list with [[1]] and [[x]].",
 ]
 
 
@@ -513,6 +517,28 @@ def test_question_sets_accept_questions_that_break_draft_rules():
     assert q.unit is None and q.difficulty is None
     assert s.exam_type is None and s.held_on is None                     # dropped for banks
     assert draft_rule_warnings(q) == ["MCQ has 2 options", "MCQ has 2 correct options"]
+
+
+def test_placeholders_make_ingested_questions_figure_questions():
+    from examgen.contract import SetQuestion, find_placeholders, strip_placeholders
+
+    marked = {"externalId": "q-7", "questionType": "FreeForm", "correctAnswer": "Two joins.",
+              "problemIntro": "Use the schema in [[chart:c-17]].", "questionText": "Write the query."}
+    plain = {"externalId": "q-8", "questionType": "FreeForm", "correctAnswer": "x",
+             "questionText": "Let M = [[1, 2], [3, 4]]. Transpose it."}
+    s = QuestionSetUpsertRequest.model_validate({"kind": "PastExam", "title": "Final", "questions": [marked, plain]})
+    q7, q8 = s.questions
+    assert q7.has_figures and q7.has_placeholders() and not q8.has_figures
+    assert "contains template placeholders; treated as a figure question" in draft_rule_warnings(q7)
+    assert draft_rule_warnings(q8) == []
+    assert find_placeholders(q7.problem_intro) == ["[[chart:c-17]]"]
+    assert strip_placeholders("Use  the schema in [[chart:c-17]] now.\n[[ref:a]]") == "Use the schema in now."
+    option = {"externalId": "q-9", "questionType": "Mcq", "questionText": "Pick one.",
+              "options": [{"optionText": "[[ref:o1]]", "isCorrect": True}]}
+    assert SetQuestion.model_validate(option).has_figures
+    # alreadyOnExam questions are flagged the same way
+    request = GenerationRequest.model_validate({**QUIZ.to_json_dict(), "alreadyOnExam": [marked]})
+    assert request.already_on_exam[0].has_figures
 
 
 def test_question_set_rules():

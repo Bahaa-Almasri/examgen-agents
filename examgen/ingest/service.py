@@ -3,6 +3,11 @@
 Status: interface only. To be implemented by the knowledge & retrieval workstream, using
 ``ingest/loaders.py`` (pdf, docx, pptx, md, txt), ``ingest/chunking.py``, ``ingest/index.py`` and
 ``registry.py``. ``tests/fakes.py`` has an in-memory implementation of the same protocol.
+
+Template placeholders (``[[name:value]]``, see ``contract.find_placeholders``): validation already marks a
+question that contains one as ``hasFigures`` (so search and reuse leave it out, and it counts in
+``figureQuestionCount``). Store the text as received, but embed ``contract.strip_placeholders(text)``, and
+report ``draft_rule_warnings`` (which names the placeholders) in ``QuestionSetSummary.warnings``.
 """
 
 from __future__ import annotations

@@ -1,0 +1,13 @@
+[project]
+name = "examgen-agents"
+version = "0.1.0"
+description = "Multi-agent LangGraph service that drafts exams grounded in course material"
+requires-python = ">=3.11,<3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Live tests call the Gemini API; they run only with `pytest -m live`.
+addopts = "-m 'not live'"
+markers = [
+    "live: needs GOOGLE_API_KEY and calls the real LLM",
+]

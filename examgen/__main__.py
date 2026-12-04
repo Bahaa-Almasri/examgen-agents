@@ -33,6 +33,17 @@ def _export_schema(args: argparse.Namespace) -> int:
     return 0
 
 
+def _export_graph(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from examgen.config import PROJECT_ROOT
+    from examgen.graph.build import export_mermaid, structure_graph
+
+    path = export_mermaid(structure_graph(), Path(args.out) if args.out else PROJECT_ROOT / "docs" / "graph.mmd")
+    print(f"Wrote the graph diagram to {path}")
+    return 0
+
+
 def _serve(args: argparse.Namespace) -> int:
     import logging
 
@@ -90,6 +101,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("export-schema", help="write the HTTP contract's JSON Schema to contract/schema/")
     p.add_argument("--out", default=None, help="output folder (default: contract/schema/)")
     p.set_defaults(func=_export_schema)
+
+    p = sub.add_parser("export-graph", help="write the compiled graph as Mermaid to docs/graph.mmd")
+    p.add_argument("--out", default=None, help="output file (default: docs/graph.mmd)")
+    p.set_defaults(func=_export_graph)
 
     return parser
 

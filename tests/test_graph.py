@@ -413,3 +413,12 @@ def test_mermaid_export(tmp_path):
     text = path.read_text(encoding="utf-8")
     for node in (r.LOAD_CONTEXT, r.QUEUE_REVISIONS, r.INTERPRET_FEEDBACK, r.ASSEMBLE):
         assert node in text
+
+
+def test_docs_graph_diagram_is_up_to_date():
+    from examgen.config import PROJECT_ROOT
+    from examgen.graph.build import structure_graph
+
+    committed = (PROJECT_ROOT / "docs" / "graph.mmd").read_text(encoding="utf-8")
+    assert committed == structure_graph().get_graph().draw_mermaid(), \
+        "docs/graph.mmd is stale: run python -m examgen export-graph"

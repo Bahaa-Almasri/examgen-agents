@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from examgen.__main__ import build_parser, main
 from examgen.config import PROJECT_ROOT, Settings
 
-COMMANDS = ["ingest-sample", "ingest", "demo", "serve", "eval", "export-schema"]
+COMMANDS = ["ingest-sample", "ingest", "demo", "serve", "eval", "export-schema", "export-graph"]
 
 
 def test_module_help_runs():

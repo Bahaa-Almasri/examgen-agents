@@ -9,13 +9,29 @@ vector search over them. The instructor can send feedback, and the same generati
 checkpointed state instead of starting over.
 
 > **The output is always a draft.** It is meant for instructor review and editing on the host platform before
-> anything reaches students. This service never publishes anything.
+> anything reaches students. The host must require an instructor to review and accept it. This service never
+> publishes anything.
 >
 > **Responses contain answer keys** (`isCorrect`, `correctAnswer`, `answerFormat`). Treat them as
 > instructor-only data.
 
-**Status:** under construction (build phase 0: scaffold). Sections marked *TBD* are filled in as the build
-progresses.
+## Status
+
+| Part | State |
+|---|---|
+| HTTP contract (`examgen/contract.py`, fixtures, JSON Schema) | done |
+| LLM layer: Gemini models, shared rate limiter, retries (`examgen/llm.py`) | done |
+| Agents and graph: state, schemas, prompts, nodes, routers, assembly (`examgen/graph/`) | done |
+| Generation runner (`examgen/runtime/runner.py`) | done |
+| HTTP API and `serve` (`examgen/api/`) | done |
+| Knowledge base: loaders, chunking, Chroma index, registry, `ingest`, `ingest-sample` | in progress |
+| Tools: `search_lectures`, `search_question_bank`, `course_catalog` | in progress |
+| Tools: `check_novelty` (and threshold calibration), `calculate` | in progress |
+| CLI demo with the message printer, evaluation, sample data, docs | in progress |
+
+Until the knowledge base is in, the course, document and question-set endpoints answer `501`, and
+`/health` reports `indexStatus: Empty`. The agent system is tested end to end with scripted models and fake
+tools (`tests/test_graph.py`).
 
 ## Prerequisites
 
@@ -43,8 +59,8 @@ python -m pip install -r requirements.txt
 cp .env.example .env             # then edit .env
 ```
 
-In `.env`, set at least `LLM_MODEL` and `GOOGLE_API_KEY`. Every setting is documented in `.env.example`.
-Never commit `.env`.
+In `.env`, set at least `LLM_MODEL`, `GOOGLE_API_KEY` and `AGENT_SERVICE_KEY`. Every setting is documented
+in `.env.example`. Never commit `.env`.
 
 ## Usage
 
@@ -54,12 +70,92 @@ python -m examgen --help
 
 | Command | What it does |
 |---|---|
-| `ingest-sample` | Index the synthetic sample course in `sample_data/` *(TBD)* |
-| `ingest` | Index a course folder *(TBD)* |
-| `demo` | Run a generation in-process, printing every message, state change and checkpoint *(TBD)* |
-| `serve` | Start the HTTP API *(TBD)* |
-| `eval` | Run the evaluation and write `docs/evaluation.md` *(TBD)* |
+| `ingest-sample` | Index the synthetic sample course in `sample_data/` *(in progress)* |
+| `ingest` | Index a course folder *(in progress)* |
+| `demo` | Run a generation in-process, printing every message, state change and checkpoint *(in progress)* |
+| `serve` | Start the HTTP API on `HOST:PORT` (one worker) |
+| `eval` | Run the evaluation and write `docs/evaluation.md` *(in progress)* |
 | `export-schema` | Write the HTTP contract's JSON Schema to `contract/schema/` |
+| `export-graph` | Write the compiled graph as Mermaid to `docs/graph.mmd` |
+
+## How it works
+
+One generation is one LangGraph thread (`thread_id = generationId`) with an in-memory checkpointer. The
+graph (`docs/graph.mmd`) has 19 nodes:
+
+```
+load_context ─┬─> intake ─┬─> planner_prepare ─> planner ⇄ planner_tools ─> plan_finalize
+              │           ├─> finish_clarify                                     │
+              │           └─> finish_reject                                      v
+              ├─> interpret_feedback ─> (author_prepare | planner_prepare | finish_clarify)
+              └─> finish_clarify (blocking pre-check, no LLM call)
+author_prepare ─> author ⇄ author_tools ─> author_finalize ─> (next problem | reviewer_prepare)
+reviewer_prepare ─> reviewer ⇄ reviewer_tools ─> review_finalize ─> (assemble | queue_revisions ─> author_prepare)
+```
+
+| Agent | Nodes | Tools | Structured output |
+|---|---|---|---|
+| Request Analyst | `intake`, `interpret_feedback` | none (catalog summary injected) | `IntakeResult`, `FeedbackPlan` |
+| Exam Planner | `planner`, `planner_tools`, `plan_finalize` | `course_catalog`, `search_lectures`, `search_question_bank` | `ExamPlan` |
+| Question Author | `author_prepare`, `author`, `author_tools`, `author_finalize` | `search_lectures`, `search_question_bank`, `calculate` | `ProblemDraft` (one per problem) |
+| Quality Reviewer | `reviewer_prepare`, `reviewer`, `reviewer_tools`, `review_finalize` | `search_lectures`, `check_novelty`, `calculate` | `ReviewReport` |
+
+- **State** (`examgen/graph/state.py`): a Pydantic model with one scoped message history per agent, typed
+  hand-offs (`plan`, `problem_drafts`, `review`, `revision_notes`), and reducers for merging drafts and summing
+  usage. The Author's history is reset for each problem, the Reviewer's for each round.
+- **Structured output** (`examgen/graph/agents.py`): every agent's final answer is validated against its
+  schema with the run's context (requested mix, units, citations the tools really returned). One repair
+  attempt with the validation errors, then the step fails cleanly.
+- **Safeguards**: deterministic pre-checks before the Analyst (unknown units, contradictory numbers, a course
+  without material); instructor text and retrieved passages fenced as untrusted; tools scoped to the course;
+  novelty re-checked by code on the questions' actual text, with `TooSimilar` forcing a revision; tool rounds
+  capped (Planner 4, Author 3, Reviewer 3) and revision rounds capped (`MAX_REVISION_ROUNDS`).
+- **Assembly** (`examgen/graph/assemble.py`): deterministic. Marks are split to `totalMarks` exactly, TrueFalse
+  options are canonical, markup is removed, citations are resolved, and problems still failing review stay
+  in the draft with Warning issues.
+
+## HTTP API
+
+Start the service with `python -m examgen serve`. Interactive docs are at `http://127.0.0.1:8100/docs`.
+Every endpoint except `/health` needs the `X-Service-Key` header; errors are `application/problem+json`.
+
+```bash
+BASE=http://127.0.0.1:8100
+KEY=<your AGENT_SERVICE_KEY>
+
+curl $BASE/health
+
+# courses
+curl -X PUT $BASE/v1/courses/db101 -H "X-Service-Key: $KEY" -H "Content-Type: application/json" \
+     -d @contract/examples/course-upsert-request.db101.json
+curl $BASE/v1/courses/db101 -H "X-Service-Key: $KEY"
+curl -X DELETE $BASE/v1/courses/db101 -H "X-Service-Key: $KEY"
+
+# documents (multipart; replaces an earlier document with the same externalId)
+curl -X POST $BASE/v1/courses/db101/documents -H "X-Service-Key: $KEY" \
+     --form-string externalId=lec-05 --form-string kind=Lecture \
+     --form-string "title=Lecture 5: Normalization" --form-string unit=Normalization \
+     -F file=@sample_data/db101/lectures/lec-05.md
+curl $BASE/v1/courses/db101/documents -H "X-Service-Key: $KEY"
+curl -X DELETE $BASE/v1/courses/db101/documents/lec-05 -H "X-Service-Key: $KEY"
+
+# question sets (banks and past exams)
+curl -X PUT $BASE/v1/courses/db101/question-sets/midterm-fall-2025 -H "X-Service-Key: $KEY" \
+     -H "Content-Type: application/json" -d @contract/examples/question-set-upsert-request.past-exam.json
+curl $BASE/v1/courses/db101/question-sets -H "X-Service-Key: $KEY"
+curl -X DELETE $BASE/v1/courses/db101/question-sets/midterm-fall-2025 -H "X-Service-Key: $KEY"
+
+# generations: start (202), poll until the status is not Running, send feedback (202), poll again
+curl -X POST $BASE/v1/generations -H "X-Service-Key: $KEY" -H "Content-Type: application/json" \
+     -d @contract/examples/generation-request.quiz.json
+curl $BASE/v1/generations/<generationId> -H "X-Service-Key: $KEY"
+curl -X POST $BASE/v1/generations/<generationId>/feedback -H "X-Service-Key: $KEY" \
+     -H "Content-Type: application/json" -d @contract/examples/feedback-request.revision.json
+curl $BASE/v1/generations/<generationId>/messages -H "X-Service-Key: $KEY"
+```
+
+Feedback is accepted only when a generation is `Completed` or `NeedsClarification` (otherwise `409`). When
+`MAX_CONCURRENT_GENERATIONS` turns are already running, new ones get `429` with `Retry-After`.
 
 ## HTTP contract
 
@@ -74,19 +170,26 @@ draft's `gradeWeight`s always sum exactly to the requested `totalMarks`.
 ## Tests
 
 ```bash
-python -m pytest            # unit tests, no API key needed
-python -m pytest -m live    # end-to-end against Gemini, needs GOOGLE_API_KEY  (TBD)
+python -m pytest            # unit and end-to-end tests with scripted models, no API key needed
+python -m pytest -m live    # end-to-end against Gemini, needs GOOGLE_API_KEY  (in progress)
 ```
 
 ## Data and privacy
 
 All sample content is synthetic and written for this project. No real course or student data.
-Requests carry no personal data; `requestedBy` is an opaque id that is only logged.
+Requests carry no personal data; `requestedBy` is an opaque id that is only logged. Logs never include
+document text at INFO level, and error responses never include internal details.
 
 ## Known limitations
 
-*TBD*
+- Generations and their checkpoints live in process memory: after a restart they are gone (`404`). Run a
+  single worker.
+- Questions are text only: no images or figures.
+- The 10-minute generation timeout is checked between graph steps, so one slow LLM call can overrun it.
+- Free-tier Gemini quotas are small: the client-side limiter (`LLM_MAX_RPM`) spaces calls out, and a used-up
+  daily quota fails the generation with a clear message.
 
 ## Attribution
 
-*TBD*
+Built on LangGraph, LangChain (`langchain-core`, `langchain-google-genai`, `langchain-chroma`), Chroma,
+FastEmbed, FastAPI, Uvicorn, Pydantic and pytest. The language model is Google Gemini through its API.

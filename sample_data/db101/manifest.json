@@ -1,0 +1,51 @@
+{
+  "documents": [
+    {
+      "file": "lectures/lec-01.md",
+      "externalId": "lec-01",
+      "kind": "Lecture",
+      "title": "Lecture 1 — Entity-Relationship Modeling",
+      "unit": "ER Modeling"
+    },
+    {
+      "file": "lectures/lec-02.pptx",
+      "externalId": "lec-02",
+      "kind": "Lecture",
+      "title": "Lecture 2 — The Relational Model and Keys",
+      "unit": "Relational Model & Keys"
+    },
+    {
+      "file": "lectures/lec-03.md",
+      "externalId": "lec-03",
+      "kind": "Lecture",
+      "title": "Lecture 3 — SQL Basics",
+      "unit": "SQL Basics"
+    },
+    {
+      "file": "lectures/lec-04.md",
+      "externalId": "lec-04",
+      "kind": "Lecture",
+      "title": "Lecture 4 — SQL Joins and Aggregation",
+      "unit": "SQL Joins & Aggregation"
+    },
+    {
+      "file": "lectures/lec-05.md",
+      "externalId": "lec-05",
+      "kind": "Lecture",
+      "title": "Lecture 5 — Normalization",
+      "unit": "Normalization"
+    },
+    {
+      "file": "lectures/lec-06.pdf",
+      "externalId": "lec-06",
+      "kind": "Lecture",
+      "title": "Lecture 6 — Transactions and Concurrency Control",
+      "unit": "Transactions & Concurrency"
+    }
+  ],
+  "questionSets": [
+    { "file": "banks/db101-bank.json", "externalId": "db101-bank" },
+    { "file": "past_exams/midterm-fall-2025.json", "externalId": "midterm-fall-2025" },
+    { "file": "past_exams/final-fall-2025.json", "externalId": "final-fall-2025" }
+  ]
+}

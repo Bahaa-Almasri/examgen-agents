@@ -1,0 +1,18 @@
+{
+  "courseId": "db101",
+  "description": "Hand-written retrieval queries for the DB101 sample course. Each query paraphrases one lecture and names the lecture a good search should rank first.",
+  "queries": [
+    { "id": "g01", "query": "How do I model something that can only be identified together with the thing that owns it?", "expectedDocumentId": "lec-01" },
+    { "id": "g02", "query": "Difference between every entity having to take part in a relationship and only some of them", "expectedDocumentId": "lec-01" },
+    { "id": "g03", "query": "What happens to the referencing rows when the parent row they point to is removed?", "expectedDocumentId": "lec-02" },
+    { "id": "g04", "query": "How to turn a many-to-many relationship from the diagram into tables", "expectedDocumentId": "lec-02" },
+    { "id": "g05", "query": "Why does comparing a column with NULL using the equals sign never match any row?", "expectedDocumentId": "lec-03" },
+    { "id": "g06", "query": "Defining a new table with a default value and a check on a column", "expectedDocumentId": "lec-03" },
+    { "id": "g07", "query": "Keep the members who have no matching loans when combining two tables", "expectedDocumentId": "lec-04" },
+    { "id": "g08", "query": "Filtering groups by a count after the rows have been grouped", "expectedDocumentId": "lec-04" },
+    { "id": "g09", "query": "Procedure for finding every attribute that a set of attributes determines", "expectedDocumentId": "lec-05" },
+    { "id": "g10", "query": "Splitting a table into two without getting extra rows back when joining them again", "expectedDocumentId": "lec-05" },
+    { "id": "g11", "query": "Checking whether an interleaving of transactions is equivalent to running them one at a time", "expectedDocumentId": "lec-06" },
+    { "id": "g12", "query": "Older transactions get priority when waiting for locks so that deadlocks cannot form", "expectedDocumentId": "lec-06" }
+  ]
+}

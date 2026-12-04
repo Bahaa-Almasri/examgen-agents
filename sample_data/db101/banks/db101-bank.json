@@ -1,0 +1,963 @@
+{
+  "kind": "Bank",
+  "title": "DB101 Question Bank",
+  "questions": [
+    {
+      "externalId": "b-101",
+      "questionText": "A library numbers the physical copies of each title separately (copy 1, copy 2, and so on), so a copy number is only unique within its title. How should COPY be modelled?",
+      "questionType": "Mcq",
+      "unit": "ER Modeling",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "As a weak entity set owned by BOOK",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "As a strong entity set keyed by its copy number",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "As a relationship set between BOOK and MEMBER",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "As a derived attribute of BOOK",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-102",
+      "questionText": "Each patient is assigned to exactly one ward, and a ward holds many patients. What is the cardinality ratio of the relationship from WARD to PATIENT?",
+      "questionType": "Mcq",
+      "unit": "ER Modeling",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "One-to-one",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "One-to-many",
+          "isCorrect": true,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "Many-to-many",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "It cannot be determined without sample data",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-103",
+      "questionText": "Why can replacing the ternary relationship SUPPLIES(SUPPLIER, PART, PROJECT) with three binary relationships lose information?",
+      "questionType": "Mcq",
+      "unit": "ER Modeling",
+      "difficulty": "Hard",
+      "options": [
+        {
+          "optionText": "The binary relationships cannot record which supplier supplies which part to which project",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "Binary relationships cannot carry attributes",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "Ternary relationships always have total participation",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "Binary relationships cannot be mapped to relations",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-104",
+      "questionText": "A derived attribute, such as an age computed from a birth date, is normally stored as its own column.",
+      "questionType": "TrueFalse",
+      "unit": "ER Modeling",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": true,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-105",
+      "questionText": "A weak entity set always has total participation in its identifying relationship.",
+      "questionType": "TrueFalse",
+      "unit": "ER Modeling",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": false,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-106",
+      "questionText": "A gym has members, each identified by a membership number, and fitness classes, each identified by a class code. A member may enrol in many classes and a class has many members, and the enrolment date is recorded for every enrolment. Describe an ER design: the entity sets with their keys, the relationship set with its cardinality ratio, and where the enrolment date belongs.",
+      "questionType": "FreeForm",
+      "unit": "ER Modeling",
+      "difficulty": "Medium",
+      "correctAnswer": "Entity sets MEMBER (key: membership number) and CLASS (key: class code). A relationship set ENROLS connects them and is many-to-many. The enrolment date is an attribute of ENROLS, because it describes one member's enrolment in one class, not the member or the class alone.",
+      "answerFormat": "1 pt per entity set with key, 1 pt relationship with M:N, 1 pt date on the relationship",
+      "options": []
+    },
+    {
+      "externalId": "b-107",
+      "questionText": "In an ISA hierarchy, EMPLOYEE has the subclasses ENGINEER and MANAGER. Some employees are both engineers and managers, and some are neither. Name the overlap constraint and the covering constraint of this specialization, and justify each.",
+      "questionType": "FreeForm",
+      "unit": "ER Modeling",
+      "difficulty": "Hard",
+      "correctAnswer": "The subclasses overlap, because one employee can be both an engineer and a manager. The specialization is partial, not total, because some employees belong to no subclass.",
+      "answerFormat": "2 pts per constraint with its justification",
+      "options": []
+    },
+    {
+      "externalId": "b-201",
+      "questionText": "Which statement about a candidate key is correct?",
+      "questionType": "Mcq",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "It is a minimal superkey",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "It always consists of exactly one attribute",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "Its attributes may be NULL when it is the primary key",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "Every relation has exactly one candidate key",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-202",
+      "questionText": "The foreign key ENROLMENT.student_id references STUDENT.student_id and is declared ON DELETE CASCADE. What happens when a student row is deleted?",
+      "questionType": "Mcq",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "The student's enrolment rows are deleted as well",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "The delete is rejected while enrolments exist",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "The enrolment rows keep the old student_id",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "The enrolment rows get student_id set to NULL",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-203",
+      "questionText": "Relation R(A, B, C) currently holds the tuples (1, 2, 3), (1, 4, 3) and (2, 2, 5). Judging only by this instance, which of these attribute sets could still be a candidate key?",
+      "questionType": "Mcq",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Hard",
+      "options": [
+        {
+          "optionText": "{A}",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "{C}",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "{A, C}",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "{A, B}",
+          "isCorrect": true,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-204",
+      "questionText": "In the relational model, the order of the tuples in a relation carries no meaning.",
+      "questionType": "TrueFalse",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": false,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-205",
+      "questionText": "Entity integrity allows one attribute of a composite primary key to be NULL as long as the other attributes of the key have values.",
+      "questionType": "TrueFalse",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": true,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-206",
+      "questionText": "Map the many-to-many relationship ATTENDS between STUDENT(student_id, name) and EVENT(event_id, title), which has the attribute registered_on, to relations. Give the primary key and the foreign keys of each relation.",
+      "questionType": "FreeForm",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Medium",
+      "correctAnswer": "STUDENT(student_id, name) with primary key student_id. EVENT(event_id, title) with primary key event_id. ATTENDS(student_id, event_id, registered_on) with primary key (student_id, event_id), where student_id references STUDENT and event_id references EVENT.",
+      "answerFormat": "1 pt per relation, 1 pt primary key of ATTENDS, 1 pt foreign keys",
+      "options": []
+    },
+    {
+      "externalId": "b-207",
+      "questionText": "Given EMP(eid, name, did) and DEPT(did, dname), write a relational algebra expression that returns the names of the employees who work in the department named Research.",
+      "questionType": "FreeForm",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Hard",
+      "correctAnswer": "pi name (EMP natural join (sigma dname = 'Research' (DEPT))). Selecting the Research department before the join and projecting the name afterwards gives the same result as joining first.",
+      "answerFormat": "1 pt selection, 1 pt join on did, 1 pt projection",
+      "options": []
+    },
+    {
+      "externalId": "b-301",
+      "questionText": "Which SQL condition finds the rows whose phone column has no value?",
+      "questionType": "Mcq",
+      "unit": "SQL Basics",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "phone = NULL",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "phone IS NULL",
+          "isCorrect": true,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "phone = ''",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "phone LIKE NULL",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-302",
+      "questionText": "Which of these titles matches the pattern title LIKE 'Data_%'?",
+      "questionType": "Mcq",
+      "unit": "SQL Basics",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "Data",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "Big Data",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "Datum",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "Database Basics",
+          "isCorrect": true,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-303",
+      "questionText": "Table emp has three rows whose bonus values are 100, NULL and 300. How many rows does SELECT * FROM emp WHERE NOT (bonus > 200) return?",
+      "questionType": "Mcq",
+      "unit": "SQL Basics",
+      "difficulty": "Hard",
+      "options": [
+        {
+          "optionText": "0",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "1",
+          "isCorrect": true,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "2",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "3",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-304",
+      "questionText": "Without an ORDER BY clause, SQL does not guarantee the order of the rows in a query result.",
+      "questionType": "TrueFalse",
+      "unit": "SQL Basics",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": false,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-305",
+      "questionText": "A plain SELECT removes duplicate rows from its result, just like projection in relational algebra.",
+      "questionType": "TrueFalse",
+      "unit": "SQL Basics",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": true,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-306",
+      "questionText": "Write an SQL statement that creates a table course with a course_code of up to 10 characters as the primary key, a title of up to 100 characters that is required, and a credits column whose value must be between 1 and 8.",
+      "questionType": "FreeForm",
+      "unit": "SQL Basics",
+      "difficulty": "Easy",
+      "correctAnswer": "CREATE TABLE course (\n    course_code VARCHAR(10) PRIMARY KEY,\n    title VARCHAR(100) NOT NULL,\n    credits INTEGER CHECK (credits BETWEEN 1 AND 8)\n);",
+      "answerFormat": "1 pt per column definition, 1 pt CHECK constraint",
+      "options": []
+    },
+    {
+      "externalId": "b-307",
+      "questionText": "Using three-valued logic, explain why SELECT name FROM member WHERE city NOT IN ('Riverside', NULL) returns no rows.",
+      "questionType": "FreeForm",
+      "unit": "SQL Basics",
+      "difficulty": "Hard",
+      "correctAnswer": "The condition means city <> 'Riverside' AND city <> NULL. A comparison with NULL is UNKNOWN, so the conjunction is FALSE or UNKNOWN for every row and never TRUE. WHERE keeps only rows whose condition is TRUE, so no row is returned.",
+      "answerFormat": "2 pts rewriting NOT IN as a conjunction, 2 pts UNKNOWN reasoning",
+      "options": []
+    },
+    {
+      "externalId": "b-401",
+      "questionText": "Which join keeps every row of the left table and fills the right table's columns with NULL when there is no match?",
+      "questionType": "Mcq",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "INNER JOIN",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "LEFT OUTER JOIN",
+          "isCorrect": true,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "CROSS JOIN",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "NATURAL JOIN",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-402",
+      "questionText": "Column score holds the values 4, NULL, 8 and NULL. What does AVG(score) return?",
+      "questionType": "Mcq",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "3",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "6",
+          "isCorrect": true,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "NULL",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "4",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-403",
+      "questionText": "A query counts each customer's orders with customer LEFT JOIN orders, GROUP BY the customer id, and COUNT(*). What does it report for a customer who has no orders?",
+      "questionType": "Mcq",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Hard",
+      "options": [
+        {
+          "optionText": "0",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "1",
+          "isCorrect": true,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "NULL",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "The customer is left out of the result",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-404",
+      "questionText": "A condition on an aggregate, such as COUNT(*) > 5, can be written in the WHERE clause.",
+      "questionType": "TrueFalse",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": true,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-405",
+      "questionText": "In a query that uses customer c LEFT JOIN orders o, adding WHERE o.total > 100 removes the customers who have no orders.",
+      "questionType": "TrueFalse",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": false,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-406",
+      "questionText": "Given product(pid, name, category) and sale(sid, pid, qty), write a query that returns each category with the total quantity sold, keeping only the categories whose total exceeds 500.",
+      "questionType": "FreeForm",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Medium",
+      "correctAnswer": "SELECT p.category, SUM(s.qty) AS total_qty\nFROM product p\nJOIN sale s ON s.pid = p.pid\nGROUP BY p.category\nHAVING SUM(s.qty) > 500;",
+      "answerFormat": "1 pt join, 1 pt grouping, 1 pt SUM, 1 pt HAVING",
+      "options": []
+    },
+    {
+      "externalId": "b-407",
+      "questionText": "Using student(sid, name) and enrolment(sid, course_code), write a query with NOT EXISTS that returns the names of the students who are not enrolled in any course, and explain why NOT EXISTS is safer than NOT IN here.",
+      "questionType": "FreeForm",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Hard",
+      "correctAnswer": "SELECT s.name\nFROM student s\nWHERE NOT EXISTS (\n    SELECT 1 FROM enrolment e WHERE e.sid = s.sid\n);\nIf the subquery of a NOT IN version returned a NULL sid, every NOT IN test would be FALSE or UNKNOWN and the query would return no rows. NOT EXISTS only checks whether a matching row exists.",
+      "answerFormat": "3 pts query, 1 pt explanation",
+      "options": []
+    },
+    {
+      "externalId": "b-408",
+      "questionText": "A self join pairs employee e1 with employee e2 on e1.dept = e2.dept. Which extra condition keeps each pair of different employees exactly once?",
+      "questionType": "Mcq",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "e1.id <> e2.id",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "e1.id < e2.id",
+          "isCorrect": true,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "e1.id = e2.id",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "e1.dept < e2.dept",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-501",
+      "questionText": "A design stores a customer's address in every order row, so a change of address must be made in many rows. What is this problem called?",
+      "questionType": "Mcq",
+      "unit": "Normalization",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "An update anomaly",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "An insertion anomaly",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "A deletion anomaly",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "A lost update",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-502",
+      "questionText": "R(A, B, C, D) has the functional dependencies A -> B, B -> C and C -> D. What is the closure {B}+?",
+      "questionType": "Mcq",
+      "unit": "Normalization",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "{B}",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "{B, C}",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "{B, C, D}",
+          "isCorrect": true,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "{A, B, C, D}",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-503",
+      "questionText": "R(A, B, C) has the functional dependencies AB -> C and C -> B. What is the highest normal form that R satisfies?",
+      "questionType": "Mcq",
+      "unit": "Normalization",
+      "difficulty": "Hard",
+      "options": [
+        {
+          "optionText": "1NF only",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "2NF",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "3NF but not BCNF",
+          "isCorrect": true,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "BCNF",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-504",
+      "questionText": "A relation in 3NF is always in BCNF.",
+      "questionType": "TrueFalse",
+      "unit": "Normalization",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": true,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-505",
+      "questionText": "The standard BCNF decomposition algorithm always produces a decomposition that preserves every functional dependency.",
+      "questionType": "TrueFalse",
+      "unit": "Normalization",
+      "difficulty": "Hard",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": true,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-506",
+      "questionText": "R(A, B, C, D) has the functional dependencies A -> B and C -> D. Find all candidate keys of R and justify your answer with attribute closures.",
+      "questionType": "FreeForm",
+      "unit": "Normalization",
+      "difficulty": "Medium",
+      "correctAnswer": "The only candidate key is {A, C}. {A, C}+ = {A, B, C, D}, so it is a superkey. A and C never appear on a right-hand side, so every key must contain both, and neither A+ = {A, B} nor C+ = {C, D} contains all attributes, so {A, C} is minimal.",
+      "answerFormat": "2 pts key, 2 pts closure argument",
+      "options": []
+    },
+    {
+      "externalId": "b-507",
+      "questionText": "Decompose R(S, C, T) with the functional dependencies SC -> T and T -> C into BCNF. State whether the decomposition is lossless and whether it preserves dependencies.",
+      "questionType": "FreeForm",
+      "unit": "Normalization",
+      "difficulty": "Hard",
+      "correctAnswer": "T -> C violates BCNF because T is not a superkey. Decompose into R1(T, C) and R2(S, T). The shared attribute T is a key of R1, so the decomposition is lossless. SC -> T can no longer be checked within a single relation, so dependencies are not preserved.",
+      "answerFormat": "2 pts decomposition, 1 pt lossless, 1 pt dependency preservation",
+      "options": []
+    },
+    {
+      "externalId": "b-508",
+      "questionText": "R(A, B, C) is decomposed into R1(A, B) and R2(B, C). Which condition guarantees that this decomposition is lossless?",
+      "questionType": "Mcq",
+      "unit": "Normalization",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "B -> A or B -> C holds",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "A -> C holds",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "A -> B holds",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "R1 and R2 have the same number of attributes",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-601",
+      "questionText": "Which ACID property guarantees that either all of a transaction's changes take effect or none do?",
+      "questionType": "Mcq",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "Atomicity",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "Consistency",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "Isolation",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "Durability",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-602",
+      "questionText": "Transaction T2 reads a value that T1 wrote before T1 commits, and T1 then aborts. Which anomaly is this?",
+      "questionType": "Mcq",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "A dirty read",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "A lost update",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "A phantom",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "An unrepeatable read",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-603",
+      "questionText": "Under wait-die deadlock prevention, an older transaction requests a lock held by a younger transaction. What happens?",
+      "questionType": "Mcq",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Hard",
+      "options": [
+        {
+          "optionText": "The older transaction waits",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "The older transaction aborts",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "The younger transaction aborts",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "Both transactions abort",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    },
+    {
+      "externalId": "b-604",
+      "questionText": "Two reads of the same data item by different transactions conflict.",
+      "questionType": "TrueFalse",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": true,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-605",
+      "questionText": "Every schedule allowed by two-phase locking is conflict serializable.",
+      "questionType": "TrueFalse",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": false,
+          "orderIndex": 1
+        }
+      ]
+    },
+    {
+      "externalId": "b-606",
+      "questionText": "Is the schedule R1(X), R2(X), W1(X), W2(X) conflict serializable? List the edges of its precedence graph and justify your answer.",
+      "questionType": "FreeForm",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Medium",
+      "correctAnswer": "No. R2(X) before W1(X) gives the edge T2 -> T1, and R1(X) before W2(X) (as well as W1(X) before W2(X)) gives T1 -> T2. The graph has a cycle, so the schedule is not conflict serializable. It is the lost update pattern.",
+      "answerFormat": "2 pts edges, 1 pt cycle, 1 pt conclusion",
+      "options": []
+    },
+    {
+      "externalId": "b-607",
+      "questionText": "State the write-ahead logging rule and explain how it supports atomicity and durability.",
+      "questionType": "FreeForm",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Hard",
+      "correctAnswer": "A log record must reach stable storage before the data page it describes is written, and all log records of a transaction must reach stable storage before its commit is reported. The first part lets recovery undo uncommitted changes that reached disk (atomicity). The second lets recovery redo committed changes that had not reached disk (durability).",
+      "answerFormat": "2 pts rule, 1 pt atomicity, 1 pt durability",
+      "options": []
+    },
+    {
+      "externalId": "b-608",
+      "questionText": "Which SQL isolation level prevents dirty reads and unrepeatable reads but may still allow phantoms?",
+      "questionType": "Mcq",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "READ UNCOMMITTED",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "READ COMMITTED",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "REPEATABLE READ",
+          "isCorrect": true,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "SERIALIZABLE",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "kind": "PastExam",
+  "title": "DB101 Midterm, Fall 2025",
+  "examType": "Midterm",
+  "heldOn": "2025-10-28",
+  "questions": [
+    {
+      "externalId": "m25-01",
+      "problemNumber": 1,
+      "problemLabel": "Problem 1",
+      "problemIntro": "A regional bus company keeps the following information. Each bus has a unique registration number and a seating capacity. Each driver has a unique employee number, a name and one or more phone numbers. Each route has a unique route number and a length in kilometres. Every day, drivers drive buses on routes, and the company records the date of every such trip.",
+      "questionText": "Identify the entity sets with their keys, and the relationship set that records trips, giving its degree and its attributes.",
+      "questionType": "FreeForm",
+      "unit": "ER Modeling",
+      "difficulty": "Medium",
+      "correctAnswer": "Entity sets BUS (registration number, capacity), DRIVER (employee number, name, phone numbers) and ROUTE (route number, length). The relationship set TRIP connects DRIVER, BUS and ROUTE, so it is ternary, and it has the attribute trip date.",
+      "answerFormat": "1 pt per entity set with key, 2 pts ternary relationship, 1 pt date attribute",
+      "options": [],
+      "gradeWeight": 6,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-02",
+      "problemNumber": 1,
+      "problemLabel": "Problem 1",
+      "problemIntro": "A regional bus company keeps the following information. Each bus has a unique registration number and a seating capacity. Each driver has a unique employee number, a name and one or more phone numbers. Each route has a unique route number and a length in kilometres. Every day, drivers drive buses on routes, and the company records the date of every such trip.",
+      "questionText": "How should the drivers' phone numbers be modelled?",
+      "questionType": "Mcq",
+      "unit": "ER Modeling",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "As a multivalued attribute of DRIVER",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "As a derived attribute of DRIVER",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "As the key of DRIVER",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "As an attribute of the trip relationship set",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ],
+      "gradeWeight": 2,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-03",
+      "problemNumber": 1,
+      "problemLabel": "Problem 1",
+      "problemIntro": "A regional bus company keeps the following information. Each bus has a unique registration number and a seating capacity. Each driver has a unique employee number, a name and one or more phone numbers. Each route has a unique route number and a length in kilometres. Every day, drivers drive buses on routes, and the company records the date of every such trip.",
+      "questionText": "The trip date describes a single trip, so it belongs to the relationship set rather than to BUS, DRIVER or ROUTE.",
+      "questionType": "TrueFalse",
+      "unit": "ER Modeling",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": false,
+          "orderIndex": 1
+        }
+      ],
+      "gradeWeight": 2,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-04",
+      "problemNumber": 1,
+      "problemLabel": "Problem 1",
+      "problemIntro": "A regional bus company keeps the following information. Each bus has a unique registration number and a seating capacity. Each driver has a unique employee number, a name and one or more phone numbers. Each route has a unique route number and a length in kilometres. Every day, drivers drive buses on routes, and the company records the date of every such trip.",
+      "questionText": "Map the relationship set that records trips to a relation, assuming a driver makes at most one trip per day. Give its attributes, its primary key and its foreign keys.",
+      "questionType": "FreeForm",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Hard",
+      "correctAnswer": "TRIP(employee_no, registration_no, route_no, trip_date). The primary key is (employee_no, trip_date), because a driver makes at most one trip per day. employee_no references DRIVER, registration_no references BUS and route_no references ROUTE.",
+      "answerFormat": "1 pt attributes, 2 pts primary key, 1 pt foreign keys",
+      "options": [],
+      "gradeWeight": 4,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-05",
+      "problemNumber": 2,
+      "problemLabel": "Problem 2",
+      "problemIntro": "The relation STAY(guest_id, room_no, check_in, check_out, guest_name, room_type) records hotel stays. A guest can stay many times, a room is used by many guests, and a room has at most one stay starting on any check-in date.",
+      "questionText": "Which attribute set is a candidate key of STAY?",
+      "questionType": "Mcq",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "{guest_id}",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "{room_no}",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "{room_no, check_in}",
+          "isCorrect": true,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "{guest_id, room_no}",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ],
+      "gradeWeight": 3,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-06",
+      "problemNumber": 2,
+      "problemLabel": "Problem 2",
+      "problemIntro": "The relation STAY(guest_id, room_no, check_in, check_out, guest_name, room_type) records hotel stays. A guest can stay many times, a room is used by many guests, and a room has at most one stay starting on any check-in date.",
+      "questionText": "The foreign key STAY.room_no references ROOM.room_no with ON DELETE NO ACTION. What happens when someone deletes a room that still has stays?",
+      "questionType": "Mcq",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "The delete is rejected",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "The room's stays are deleted too",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "The stays get room_no set to NULL",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "The stays keep a room_no that no longer exists",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ],
+      "gradeWeight": 2,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-07",
+      "problemNumber": 2,
+      "problemLabel": "Problem 2",
+      "problemIntro": "The relation STAY(guest_id, room_no, check_in, check_out, guest_name, room_type) records hotel stays. A guest can stay many times, a room is used by many guests, and a room has at most one stay starting on any check-in date.",
+      "questionText": "The set of all attributes of STAY is a superkey, because no two tuples of a relation are identical.",
+      "questionType": "TrueFalse",
+      "unit": "Relational Model & Keys",
+      "difficulty": "Easy",
+      "options": [
+        {
+          "optionText": "True",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "False",
+          "isCorrect": false,
+          "orderIndex": 1
+        }
+      ],
+      "gradeWeight": 1,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-08",
+      "problemNumber": 3,
+      "problemLabel": "Problem 3",
+      "problemIntro": "The table course_offering(code, title, term, capacity, instructor) holds one row per course per term. The instructor column is NULL while no instructor has been assigned.",
+      "questionText": "Write a query that lists the code and title of every offering in term 'F25' that has no instructor yet, sorted by code.",
+      "questionType": "FreeForm",
+      "unit": "SQL Basics",
+      "difficulty": "Easy",
+      "correctAnswer": "SELECT code, title\nFROM course_offering\nWHERE term = 'F25' AND instructor IS NULL\nORDER BY code;",
+      "answerFormat": "1 pt columns, 2 pts conditions with IS NULL, 1 pt ORDER BY",
+      "options": [],
+      "gradeWeight": 4,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-09",
+      "problemNumber": 3,
+      "problemLabel": "Problem 3",
+      "problemIntro": "The table course_offering(code, title, term, capacity, instructor) holds one row per course per term. The instructor column is NULL while no instructor has been assigned.",
+      "questionText": "The table holds three rows whose instructor values are 'Okafor', 'Lindqvist' and NULL. How many rows does SELECT code FROM course_offering WHERE instructor <> 'Okafor' return?",
+      "questionType": "Mcq",
+      "unit": "SQL Basics",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "0",
+          "isCorrect": false,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "1",
+          "isCorrect": true,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "2",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "3",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ],
+      "gradeWeight": 3,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-10",
+      "problemNumber": 3,
+      "problemLabel": "Problem 3",
+      "problemIntro": "The table course_offering(code, title, term, capacity, instructor) holds one row per course per term. The instructor column is NULL while no instructor has been assigned.",
+      "questionText": "Write an UPDATE statement that adds 5 seats to the capacity of every 'F25' offering, and explain what would happen if the WHERE clause were left out.",
+      "questionType": "FreeForm",
+      "unit": "SQL Basics",
+      "difficulty": "Medium",
+      "correctAnswer": "UPDATE course_offering\nSET capacity = capacity + 5\nWHERE term = 'F25';\nWithout the WHERE clause, the statement would change every row of the table, in every term.",
+      "answerFormat": "4 pts statement, 1 pt explanation",
+      "options": [],
+      "gradeWeight": 5,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-11",
+      "problemNumber": 4,
+      "problemLabel": "Problem 4",
+      "problemIntro": "A cinema database has the tables film(fid, title, genre) and screening(sid, fid, shown_on, tickets_sold). screening.fid references film.fid.",
+      "questionText": "Write a query that returns each genre with the total number of tickets sold for its films, keeping only the genres that sold more than 1000 tickets, largest total first.",
+      "questionType": "FreeForm",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Medium",
+      "correctAnswer": "SELECT f.genre, SUM(s.tickets_sold) AS total\nFROM film f\nJOIN screening s ON s.fid = f.fid\nGROUP BY f.genre\nHAVING SUM(s.tickets_sold) > 1000\nORDER BY total DESC;",
+      "answerFormat": "2 pts join, 3 pts grouping and SUM, 2 pts HAVING, 2 pts ordering",
+      "options": [],
+      "gradeWeight": 9,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-12",
+      "problemNumber": 4,
+      "problemLabel": "Problem 4",
+      "problemIntro": "A cinema database has the tables film(fid, title, genre) and screening(sid, fid, shown_on, tickets_sold). screening.fid references film.fid.",
+      "questionText": "Write a query that lists the title of every film with its number of screenings, showing 0 for films that were never screened. Explain your choice of COUNT argument.",
+      "questionType": "FreeForm",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Hard",
+      "correctAnswer": "SELECT f.title, COUNT(s.sid) AS screenings\nFROM film f\nLEFT JOIN screening s ON s.fid = f.fid\nGROUP BY f.fid, f.title;\nCOUNT(s.sid) skips the NULL that the outer join puts in place of a missing screening, so a film that was never screened gets 0. COUNT(*) would count that padded row and report 1.",
+      "answerFormat": "2 pts outer join, 2 pts grouping, 2 pts COUNT argument with explanation",
+      "options": [],
+      "gradeWeight": 6,
+      "hasFigures": false
+    },
+    {
+      "externalId": "m25-13",
+      "problemNumber": 4,
+      "problemLabel": "Problem 4",
+      "problemIntro": "A cinema database has the tables film(fid, title, genre) and screening(sid, fid, shown_on, tickets_sold). screening.fid references film.fid.",
+      "questionText": "A query uses film f LEFT JOIN screening s ON s.fid = f.fid. Which change makes it behave like an inner join?",
+      "questionType": "Mcq",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Medium",
+      "options": [
+        {
+          "optionText": "Adding WHERE s.shown_on >= DATE '2025-09-01'",
+          "isCorrect": true,
+          "orderIndex": 0
+        },
+        {
+          "optionText": "Adding AND s.shown_on >= DATE '2025-09-01' to the ON clause",
+          "isCorrect": false,
+          "orderIndex": 1
+        },
+        {
+          "optionText": "Adding GROUP BY f.fid",
+          "isCorrect": false,
+          "orderIndex": 2
+        },
+        {
+          "optionText": "Selecting f.title instead of f.fid",
+          "isCorrect": false,
+          "orderIndex": 3
+        }
+      ],
+      "gradeWeight": 3,
+      "hasFigures": false
+    }
+  ]
+}

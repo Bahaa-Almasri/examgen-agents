@@ -27,7 +27,8 @@ checkpointed state instead of starting over.
 | Knowledge base: loaders, chunking, Chroma index, registry, `ingest`, `ingest-sample` | in progress |
 | Tools: `search_lectures`, `search_question_bank`, `course_catalog` | in progress |
 | Tools: `check_novelty` (and threshold calibration), `calculate` | in progress |
-| CLI demo with the message printer, evaluation, sample data, docs | in progress |
+| Sample course `sample_data/db101/`: lectures, bank, past exams, retrieval gold set | done |
+| CLI demo with the message printer, evaluation, docs | in progress |
 
 Until the knowledge base is in, the course, document and question-set endpoints answer `501`, and
 `/health` reports `indexStatus: Empty`. The agent system is tested end to end with scripted models and fake
@@ -127,21 +128,21 @@ curl $BASE/health
 
 # courses
 curl -X PUT $BASE/v1/courses/db101 -H "X-Service-Key: $KEY" -H "Content-Type: application/json" \
-     -d @contract/examples/course-upsert-request.db101.json
+     -d @sample_data/db101/course.json
 curl $BASE/v1/courses/db101 -H "X-Service-Key: $KEY"
 curl -X DELETE $BASE/v1/courses/db101 -H "X-Service-Key: $KEY"
 
 # documents (multipart; replaces an earlier document with the same externalId)
 curl -X POST $BASE/v1/courses/db101/documents -H "X-Service-Key: $KEY" \
      --form-string externalId=lec-05 --form-string kind=Lecture \
-     --form-string "title=Lecture 5: Normalization" --form-string unit=Normalization \
+     --form-string "title=Lecture 5 — Normalization" --form-string unit=Normalization \
      -F file=@sample_data/db101/lectures/lec-05.md
 curl $BASE/v1/courses/db101/documents -H "X-Service-Key: $KEY"
 curl -X DELETE $BASE/v1/courses/db101/documents/lec-05 -H "X-Service-Key: $KEY"
 
 # question sets (banks and past exams)
 curl -X PUT $BASE/v1/courses/db101/question-sets/midterm-fall-2025 -H "X-Service-Key: $KEY" \
-     -H "Content-Type: application/json" -d @contract/examples/question-set-upsert-request.past-exam.json
+     -H "Content-Type: application/json" -d @sample_data/db101/past_exams/midterm-fall-2025.json
 curl $BASE/v1/courses/db101/question-sets -H "X-Service-Key: $KEY"
 curl -X DELETE $BASE/v1/courses/db101/question-sets/midterm-fall-2025 -H "X-Service-Key: $KEY"
 
@@ -178,6 +179,13 @@ reported in the question set's `warnings`.
 python -m pytest            # unit and end-to-end tests with scripted models, no API key needed
 python -m pytest -m live    # end-to-end against Gemini, needs GOOGLE_API_KEY  (in progress)
 ```
+
+## Sample data
+
+`sample_data/db101/` is a synthetic course with six units: six lectures (four Markdown, one PPTX, one PDF), a
+45-question bank, a midterm and a final with problem grouping and marks, and 12 retrieval queries for the
+evaluation. `manifest.json` lists what to ingest, and `sample_data/README.md` describes every file. The PPTX and
+PDF are rendered from Markdown with `python scripts/make_sample_files.py`.
 
 ## Data and privacy
 

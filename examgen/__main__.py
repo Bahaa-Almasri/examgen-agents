@@ -78,7 +78,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("ingest", help="index a course folder laid out like sample_data/<course>/")
     p.add_argument("--course", required=True, help="course id")
-    p.add_argument("--dir", required=True, help="folder with course.json, lectures/, banks/, past_exams/")
+    p.add_argument("--dir", required=True, help="folder with course.json and manifest.json (see sample_data/README.md)")
     p.set_defaults(func=_not_ready("ingest", 3))
 
     p = sub.add_parser("demo", help="run one generation in-process and print every message and state change")

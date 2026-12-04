@@ -1,0 +1,21 @@
+{
+  "courseId": "db101",
+  "courseCode": "DB101",
+  "courseTitle": "Introduction to Database Systems",
+  "description": "Data modeling, the relational model, SQL, normalization and transactions.",
+  "units": [
+    "ER Modeling",
+    "Relational Model & Keys",
+    "SQL Basics",
+    "SQL Joins & Aggregation",
+    "Normalization",
+    "Transactions & Concurrency"
+  ],
+  "createdAt": "2026-12-04T09:00:00Z",
+  "updatedAt": "2026-12-04T09:20:00Z",
+  "documentCount": 8,
+  "lectureChunkCount": 142,
+  "questionSetCount": 3,
+  "bankQuestionCount": 45,
+  "pastExamQuestionCount": 27
+}

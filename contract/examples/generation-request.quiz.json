@@ -1,0 +1,19 @@
+{
+  "courseId": "db101",
+  "examTitle": "Quiz 3",
+  "examType": "Quiz",
+  "durationMinutes": 30,
+  "totalMarks": 10,
+  "problemCount": 2,
+  "questionMix": { "mcq": 1, "trueFalse": 1, "freeForm": 1 },
+  "difficultyMix": { "easy": 0.3, "medium": 0.5, "hard": 0.2 },
+  "units": ["Normalization", "SQL Joins & Aggregation"],
+  "instructions": "Emphasise 3NF decomposition.",
+  "sources": { "useLectures": true, "useBanks": true, "usePastExams": true,
+               "documentIds": [], "questionSetIds": [] },
+  "reuseMode": "NewOnly",
+  "allowMultipleCorrect": false,
+  "alreadyOnExam": [],
+  "language": "en",
+  "requestedBy": "opaque-id"
+}

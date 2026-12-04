@@ -1,0 +1,40 @@
+{
+  "kind": "Bank",
+  "title": "DB101 Bank",
+  "questions": [
+    {
+      "externalId": "b-0102",
+      "questionText": "An INNER JOIN returns rows from the left table that have no match in the right table.",
+      "questionType": "TrueFalse",
+      "unit": "SQL Joins & Aggregation",
+      "difficulty": "Easy",
+      "options": [
+        { "optionText": "True", "isCorrect": false, "orderIndex": 0 },
+        { "optionText": "False", "isCorrect": true, "orderIndex": 1 }
+      ]
+    },
+    {
+      "externalId": "b-0211",
+      "questionText": "Give a lossless-join decomposition of R(A, B, C) with A → B into BCNF relations.",
+      "questionType": "FreeForm",
+      "unit": "Normalization",
+      "difficulty": "Medium",
+      "correctAnswer": "R1(A, B) and R2(A, C). The common attribute A is a key of R1, so the join is lossless.",
+      "answerFormat": "2 pts relations, 1 pt lossless argument",
+      "options": []
+    },
+    {
+      "externalId": "b-0315",
+      "questionText": "Which property of a transaction guarantees that its committed changes survive a crash?",
+      "questionType": "Mcq",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Easy",
+      "options": [
+        { "optionText": "Atomicity", "isCorrect": false, "orderIndex": 0 },
+        { "optionText": "Consistency", "isCorrect": false, "orderIndex": 1 },
+        { "optionText": "Isolation", "isCorrect": false, "orderIndex": 2 },
+        { "optionText": "Durability", "isCorrect": true, "orderIndex": 3 }
+      ]
+    }
+  ]
+}

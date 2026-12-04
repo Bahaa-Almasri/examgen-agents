@@ -1,0 +1,135 @@
+{
+  "contractVersion": "1.0",
+  "generationId": "gen_5f0c2a9e1b7d4c3f8a6e0d2b9c1f7a4e",
+  "courseId": "db101",
+  "status": "Completed",
+  "turn": 1,
+  "draftVersion": 1,
+  "progress": {
+    "currentStep": null,
+    "completedSteps": ["load_context", "intake", "planner", "planner_tools", "plan_finalize",
+                       "author_prepare", "author", "author_tools", "author_finalize",
+                       "reviewer_prepare", "reviewer", "reviewer_tools", "review_finalize",
+                       "queue_revisions", "assemble"],
+    "revisionRound": 1,
+    "problemsDone": 2,
+    "problemsTotal": 2
+  },
+  "clarification": null,
+  "rejection": null,
+  "error": null,
+  "draft": {
+    "examTitle": "Quiz 3",
+    "examType": "Quiz",
+    "durationMinutes": 30,
+    "totalMarks": 10,
+    "studentInstructions": "Answer all questions. Show your work for Problem 1(b).",
+    "problems": [
+      {
+        "key": "p1",
+        "problemNumber": 1,
+        "problemLabel": "Problem 1",
+        "problemIntro": "Relation R(A, B, C, D) has functional dependencies A → B and B → C.\nIts only candidate key is {A, D}.",
+        "estimatedMinutes": 15,
+        "questions": [
+          {
+            "key": "p1q1",
+            "questionText": "What is the highest normal form that R satisfies?",
+            "questionType": "Mcq",
+            "unit": "Normalization",
+            "difficulty": "Medium",
+            "bloomLevel": "Apply",
+            "gradeWeight": 2,
+            "estimatedMinutes": 3,
+            "correctAnswer": "",
+            "answerFormat": null,
+            "options": [
+              { "optionText": "1NF",  "isCorrect": true,  "orderIndex": 0 },
+              { "optionText": "2NF",  "isCorrect": false, "orderIndex": 1 },
+              { "optionText": "3NF",  "isCorrect": false, "orderIndex": 2 },
+              { "optionText": "BCNF", "isCorrect": false, "orderIndex": 3 }
+            ],
+            "freeFormOptions": null,
+            "sourceQuestionId": null,
+            "rationale": "A → B is a partial dependency on the key {A, D}, so 2NF fails.",
+            "citations": [
+              { "sourceKind": "Lecture", "sourceId": "lec-05", "title": "Lecture 5 — Normalization",
+                "location": "p. 6", "chunkId": "lec-05#0012" }
+            ],
+            "novelty": { "maxSimilarity": 0.62, "verdict": "Ok", "closestSourceKind": "PastExam",
+                         "closestSourceId": "q-1042", "closestSourceTitle": "Midterm — Fall 2025" }
+          },
+          {
+            "key": "p1q2",
+            "questionText": "Decompose R into a set of 3NF relations that is lossless and dependency-preserving. Justify each step.",
+            "questionType": "FreeForm",
+            "unit": "Normalization",
+            "difficulty": "Hard",
+            "bloomLevel": "Apply",
+            "gradeWeight": 6,
+            "estimatedMinutes": 12,
+            "correctAnswer": "Minimal cover {A → B, B → C}. One relation per FD: R1(A, B), R2(B, C). No relation contains the key {A, D}, so add R3(A, D).",
+            "answerFormat": "2 pts minimal cover · 2 pts R1, R2 from the FDs · 2 pts adding the key relation R3",
+            "options": [],
+            "freeFormOptions": { "answerSpaceLines": 12 },
+            "sourceQuestionId": null,
+            "rationale": "Tests the 3NF synthesis algorithm from Lecture 5.",
+            "citations": [ { "sourceKind": "Lecture", "sourceId": "lec-05", "title": "Lecture 5 — Normalization",
+                             "location": "p. 9", "chunkId": "lec-05#0019" } ],
+            "novelty": { "maxSimilarity": 0.71, "verdict": "Ok", "closestSourceKind": "Bank",
+                         "closestSourceId": "b-0211", "closestSourceTitle": "DB101 Bank" }
+          }
+        ]
+      },
+      {
+        "key": "p2",
+        "problemNumber": 2,
+        "problemLabel": "Problem 2",
+        "problemIntro": "",
+        "estimatedMinutes": 2,
+        "questions": [
+          {
+            "key": "p2q1",
+            "questionText": "A LEFT OUTER JOIN returns every row of the left table, including rows that have no matching row in the right table.",
+            "questionType": "TrueFalse",
+            "unit": "SQL Joins & Aggregation",
+            "difficulty": "Easy",
+            "bloomLevel": "Remember",
+            "gradeWeight": 2,
+            "estimatedMinutes": 1,
+            "correctAnswer": "",
+            "answerFormat": null,
+            "options": [
+              { "optionText": "True",  "isCorrect": true,  "orderIndex": 0 },
+              { "optionText": "False", "isCorrect": false, "orderIndex": 1 }
+            ],
+            "freeFormOptions": null,
+            "sourceQuestionId": null,
+            "rationale": "Core outer-join semantics.",
+            "citations": [ { "sourceKind": "Lecture", "sourceId": "lec-04", "title": "Lecture 4 — Joins",
+                             "location": "slide 7", "chunkId": "lec-04#0008" } ],
+            "novelty": { "maxSimilarity": 0.55, "verdict": "Ok", "closestSourceKind": "Bank",
+                         "closestSourceId": "b-0102", "closestSourceTitle": "DB101 Bank" }
+          }
+        ]
+      }
+    ],
+    "warnings": []
+  },
+  "report": {
+    "approved": true,
+    "overallScore": 86,
+    "revisionRounds": 1,
+    "blueprintAdherence": {
+      "requested": { "mcq": 1, "trueFalse": 1, "freeForm": 1, "easy": 0.3, "medium": 0.5, "hard": 0.2 },
+      "actual":    { "mcq": 1, "trueFalse": 1, "freeForm": 1, "easy": 0.33, "medium": 0.33, "hard": 0.33 }
+    },
+    "issues": [
+      { "problemKey": "p1", "questionKey": "p1q2", "severity": "Info", "category": "Difficulty",
+        "message": "Rated Hard; consider Medium if R is introduced in lecture as a worked example." }
+    ]
+  },
+  "usage": { "llmCalls": 19, "toolCalls": 23, "inputTokens": 48210, "outputTokens": 9120, "elapsedSeconds": 142.6 },
+  "createdAt": "2026-12-04T10:00:00Z",
+  "updatedAt": "2026-12-04T10:02:23Z"
+}

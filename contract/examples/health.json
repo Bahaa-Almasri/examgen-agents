@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "version": "0.1.0",
+  "contractVersion": "1.0",
+  "llmProvider": "google_genai",
+  "llmModel": "gemini-flash-lite-latest",
+  "embeddingsProvider": "fastembed",
+  "embeddingsModel": "BAAI/bge-small-en-v1.5",
+  "indexStatus": "Ready",
+  "courseCount": 1
+}

@@ -1,0 +1,23 @@
+{
+  "contractVersion": "1.0",
+  "generationId": "gen_9e1b4d7a2c5f4e8b1d3a6c9f0e2b5d8a",
+  "courseId": "db101",
+  "status": "Failed",
+  "turn": 1,
+  "draftVersion": 0,
+  "progress": {
+    "currentStep": null,
+    "completedSteps": ["load_context", "intake", "planner"],
+    "revisionRound": 0,
+    "problemsDone": 0,
+    "problemsTotal": 0
+  },
+  "clarification": null,
+  "rejection": null,
+  "error": "The language model is unavailable (rate limit reached). Try again later.",
+  "draft": null,
+  "report": null,
+  "usage": { "llmCalls": 3, "toolCalls": 2, "inputTokens": 5210, "outputTokens": 640, "elapsedSeconds": 96.4 },
+  "createdAt": "2026-12-04T11:30:00Z",
+  "updatedAt": "2026-12-04T11:31:36Z"
+}

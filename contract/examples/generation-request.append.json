@@ -1,0 +1,31 @@
+{
+  "courseId": "db101",
+  "examTitle": "Final — Spring 2026",
+  "examType": "Final",
+  "durationMinutes": 120,
+  "totalMarks": 12.5,
+  "problemCount": 1,
+  "questionMix": { "mcq": 3, "trueFalse": 0, "freeForm": 0 },
+  "units": [],
+  "instructions": "Two of the three MCQs may have more than one correct option.",
+  "sources": { "useLectures": true, "useBanks": true, "usePastExams": false,
+               "documentIds": ["lec-06"], "questionSetIds": [] },
+  "reuseMode": "AllowBankReuse",
+  "allowMultipleCorrect": true,
+  "alreadyOnExam": [
+    {
+      "problemNumber": 1,
+      "problemLabel": "Problem 1",
+      "questionText": "Explain what a dirty read is and give an example schedule.",
+      "questionType": "FreeForm",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Medium",
+      "correctAnswer": "Reading a value written by a transaction that has not committed yet.",
+      "answerFormat": "2 pts definition, 2 pts schedule",
+      "options": [],
+      "gradeWeight": 4
+    }
+  ],
+  "language": "en",
+  "requestedBy": "opaque-id-2"
+}

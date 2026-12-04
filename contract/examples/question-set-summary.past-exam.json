@@ -1,0 +1,12 @@
+{
+  "externalId": "midterm-fall-2025",
+  "kind": "PastExam",
+  "title": "Midterm — Fall 2025",
+  "examType": "Midterm",
+  "heldOn": "2025-11-02",
+  "questionCount": 4,
+  "figureQuestionCount": 1,
+  "units": ["ER Modeling", "Normalization", "SQL Joins & Aggregation"],
+  "warnings": [],
+  "indexedAt": "2026-12-04T10:10:00Z"
+}

@@ -21,6 +21,18 @@ def _not_ready(command: str, phase: int) -> Callable[[argparse.Namespace], int]:
     return run
 
 
+def _export_schema(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from examgen.config import PROJECT_ROOT
+    from examgen.contract import CONTRACT_VERSION, export_json_schemas
+
+    out_dir = Path(args.out) if args.out else PROJECT_ROOT / "contract" / "schema"
+    written = export_json_schemas(out_dir)
+    print(f"Wrote {len(written)} JSON Schema files (contract {CONTRACT_VERSION}) to {out_dir}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m examgen",
@@ -59,7 +71,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=_not_ready("eval", 9))
 
     p = sub.add_parser("export-schema", help="write the HTTP contract's JSON Schema to contract/schema/")
-    p.set_defaults(func=_not_ready("export-schema", 1))
+    p.add_argument("--out", default=None, help="output folder (default: contract/schema/)")
+    p.set_defaults(func=_export_schema)
 
     return parser
 

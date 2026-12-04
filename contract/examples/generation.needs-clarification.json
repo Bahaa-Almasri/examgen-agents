@@ -1,0 +1,27 @@
+{
+  "contractVersion": "1.0",
+  "generationId": "gen_7d2a9f4c1e8b4a6d9c0e3f5b7a1d2c8e",
+  "courseId": "db101",
+  "status": "NeedsClarification",
+  "turn": 1,
+  "draftVersion": 0,
+  "progress": {
+    "currentStep": null,
+    "completedSteps": ["load_context", "intake", "finish_clarify"],
+    "revisionRound": 0,
+    "problemsDone": 0,
+    "problemsTotal": 0
+  },
+  "clarification": {
+    "questions": [
+      "The course has no unit called \"Indexing\". Which units should Midterm 2 cover? Valid: ER Modeling, Relational Model & Keys, SQL Basics, SQL Joins & Aggregation, Normalization, Transactions & Concurrency."
+    ]
+  },
+  "rejection": null,
+  "error": null,
+  "draft": null,
+  "report": null,
+  "usage": { "llmCalls": 1, "toolCalls": 0, "inputTokens": 1840, "outputTokens": 160, "elapsedSeconds": 3.1 },
+  "createdAt": "2026-12-04T11:10:00Z",
+  "updatedAt": "2026-12-04T11:10:03Z"
+}

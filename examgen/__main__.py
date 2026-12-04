@@ -33,6 +33,23 @@ def _export_schema(args: argparse.Namespace) -> int:
     return 0
 
 
+def _serve(args: argparse.Namespace) -> int:
+    import logging
+
+    import uvicorn
+
+    from examgen.api.app import create_app
+    from examgen.config import get_settings
+
+    settings = get_settings()
+    logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    app = create_app(settings)
+    # one worker: generations and their checkpoints live in this process's memory
+    uvicorn.run(app, host=args.host or settings.host, port=args.port or settings.port, workers=1,
+                log_level=settings.log_level.lower())
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m examgen",
@@ -64,7 +81,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("serve", help="start the HTTP API (single worker)")
     p.add_argument("--host", default=None, help="bind address (default: HOST from .env)")
     p.add_argument("--port", type=int, default=None, help="port (default: PORT from .env)")
-    p.set_defaults(func=_not_ready("serve", 8))
+    p.set_defaults(func=_serve)
 
     p = sub.add_parser("eval", help="run the evaluation suite and write docs/evaluation.md")
     p.add_argument("--course", default=DEFAULT_SAMPLE_COURSE, help="course id (default: %(default)s)")

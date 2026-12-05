@@ -1,0 +1,24 @@
+{
+  "courseId": "db101",
+  "examType": "Midterm",
+  "durationMinutes": 90,
+  "totalMarks": 40,
+  "examTitle": "DB101 Practice Midterm",
+  "problemCount": 4,
+  "units": [
+    "ER Modeling",
+    "Relational Model & Keys",
+    "SQL Basics",
+    "SQL Joins & Aggregation"
+  ],
+  "instructions": "Use the structure and coverage of past exam midterm-fall-2025 as a guide, but create entirely new question wording, scenarios and values.",
+  "sources": {
+    "useLectures": true,
+    "useBanks": true,
+    "usePastExams": true,
+    "questionSetIds": [
+      "midterm-fall-2025"
+    ]
+  },
+  "reuseMode": "NewOnly"
+}

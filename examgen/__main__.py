@@ -12,11 +12,10 @@ DEFAULT_SAMPLE_COURSE = "db101"
 
 
 def _not_ready(command: str, phase: int) -> Callable[[argparse.Namespace], int]:
-    """Placeholder for commands that later build phases implement."""
+    """Placeholder for commands that later build phases implement (``main`` reports it and exits 1)."""
 
     def run(_args: argparse.Namespace) -> int:
-        print(f"'{command}' is not implemented yet (build phase {phase}).", file=sys.stderr)
-        return 1
+        raise NotImplementedError(f"'{command}' is not implemented yet (build phase {phase}).")
 
     return run
 
@@ -111,7 +110,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except NotImplementedError as exc:
+        print(exc, file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

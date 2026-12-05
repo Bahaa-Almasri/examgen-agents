@@ -24,8 +24,8 @@ checkpointed state instead of starting over.
 | Agents and graph: state, schemas, prompts, nodes, routers, assembly (`examgen/graph/`) | done |
 | Generation runner (`examgen/runtime/runner.py`) | done |
 | HTTP API and `serve` (`examgen/api/`) | done |
-| Knowledge base: loaders, chunking, Chroma index, registry, `ingest`, `ingest-sample` | in progress |
-| Tools: `search_lectures`, `search_question_bank`, `course_catalog` | in progress |
+| Knowledge base: loaders, chunking, Chroma index, registry, `ingest`, `ingest-sample` | done |
+| Tools: `search_lectures`, `search_question_bank`, `course_catalog` | done |
 | Tools: `check_novelty` (and threshold calibration), `calculate` | in progress |
 | Sample course `sample_data/db101/`: lectures, bank, past exams, retrieval gold set | done |
 | CLI demo with the message printer, evaluation, docs | in progress |

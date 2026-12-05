@@ -177,7 +177,7 @@ reported in the question set's `warnings`.
 
 ```bash
 python -m pytest            # unit and end-to-end tests with scripted models, no API key needed
-python -m pytest -m live    # end-to-end against Gemini, needs GOOGLE_API_KEY  (in progress)
+python -m pytest -m live    # one generation + one feedback turn on Gemini (~5 min); drafts in .tmp/live/
 ```
 
 ## Sample data

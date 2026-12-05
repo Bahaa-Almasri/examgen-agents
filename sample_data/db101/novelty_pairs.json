@@ -1,0 +1,144 @@
+{
+  "pairs": [
+    {
+      "id": "n01",
+      "label": "paraphrase",
+      "sourceId": "b-106",
+      "a": "A gym has members, each identified by a membership number, and fitness classes, each identified by a class code. A member may enrol in many classes and a class has many members, and the enrolment date is recorded for every enrolment. Describe an ER design: the entity sets with their keys, the relationship set with its cardinality ratio, and where the enrolment date belongs.",
+      "b": "For a gym with members identified by membership number and classes identified by class code, members can join several classes and classes can have several members. Draw up the ER model, specifying entity keys, the many-to-many enrollment relationship, and where to record each enrollment date."
+    },
+    {
+      "id": "n02",
+      "label": "unrelated",
+      "sourceId": "b-106",
+      "a": "A gym has members, each identified by a membership number, and fitness classes, each identified by a class code. A member may enrol in many classes and a class has many members, and the enrolment date is recorded for every enrolment. Describe an ER design: the entity sets with their keys, the relationship set with its cardinality ratio, and where the enrolment date belongs.",
+      "b": "Explain how disjointness and completeness constraints differ in an ISA specialization."
+    },
+    {
+      "id": "n03",
+      "label": "paraphrase",
+      "sourceId": "b-206",
+      "a": "Map the many-to-many relationship ATTENDS between STUDENT(student_id, name) and EVENT(event_id, title), which has the attribute registered_on, to relations. Give the primary key and the foreign keys of each relation.",
+      "b": "Convert the many-to-many ATTENDS association between STUDENT(student_id, name) and EVENT(event_id, title), including its registered_on attribute, into relational schemas. Identify all primary and foreign keys."
+    },
+    {
+      "id": "n04",
+      "label": "unrelated",
+      "sourceId": "b-206",
+      "a": "Map the many-to-many relationship ATTENDS between STUDENT(student_id, name) and EVENT(event_id, title), which has the attribute registered_on, to relations. Give the primary key and the foreign keys of each relation.",
+      "b": "Explain why a relation's tuple order is immaterial in the relational model."
+    },
+    {
+      "id": "n05",
+      "label": "paraphrase",
+      "sourceId": "b-306",
+      "a": "Write an SQL statement that creates a table course with a course_code of up to 10 characters as the primary key, a title of up to 100 characters that is required, and a credits column whose value must be between 1 and 8.",
+      "b": "Create an SQL table named course: course_code is a primary key of at most 10 characters, title is a mandatory string of at most 100 characters, and credits must be from 1 through 8. Supply the CREATE TABLE statement."
+    },
+    {
+      "id": "n06",
+      "label": "unrelated",
+      "sourceId": "b-306",
+      "a": "Write an SQL statement that creates a table course with a course_code of up to 10 characters as the primary key, a title of up to 100 characters that is required, and a credits column whose value must be between 1 and 8.",
+      "b": "Describe the difference between DELETE FROM and TRUNCATE TABLE."
+    },
+    {
+      "id": "n07",
+      "label": "paraphrase",
+      "sourceId": "b-506",
+      "a": "R(A, B, C, D) has the functional dependencies A -> B and C -> D. Find all candidate keys of R and justify your answer with attribute closures.",
+      "b": "For R(A, B, C, D) with FDs A -> B and C -> D, determine every candidate key and demonstrate minimality and completeness using attribute closure calculations."
+    },
+    {
+      "id": "n08",
+      "label": "unrelated",
+      "sourceId": "b-506",
+      "a": "R(A, B, C, D) has the functional dependencies A -> B and C -> D. Find all candidate keys of R and justify your answer with attribute closures.",
+      "b": "Explain an update anomaly using a redundant customer address example."
+    },
+    {
+      "id": "n09",
+      "label": "paraphrase",
+      "sourceId": "b-607",
+      "a": "State the write-ahead logging rule and explain how it supports atomicity and durability.",
+      "b": "Describe the write-ahead logging (WAL) rule and explain why logging before data writes is needed to guarantee atomicity and durability."
+    },
+    {
+      "id": "n10",
+      "label": "unrelated",
+      "sourceId": "b-607",
+      "a": "State the write-ahead logging rule and explain how it supports atomicity and durability.",
+      "b": "Compare the phantom-read anomaly with a nonrepeatable read."
+    },
+    {
+      "id": "n11",
+      "label": "paraphrase",
+      "sourceId": "m25-04",
+      "a": "Map the relationship set that records trips to a relation, assuming a driver makes at most one trip per day. Give its attributes, its primary key and its foreign keys.",
+      "b": "Translate the trips relationship into a relational schema when each driver makes no more than one trip per day. Specify its columns, primary key, and foreign keys."
+    },
+    {
+      "id": "n12",
+      "label": "unrelated",
+      "sourceId": "m25-04",
+      "a": "Map the relationship set that records trips to a relation, assuming a driver makes at most one trip per day. Give its attributes, its primary key and its foreign keys.",
+      "b": "How are derived attributes represented in an ER model?"
+    },
+    {
+      "id": "n13",
+      "label": "paraphrase",
+      "sourceId": "m25-08",
+      "a": "Write a query that lists the code and title of every offering in term 'F25' that has no instructor yet, sorted by code.",
+      "b": "Write SQL to output the code and title of all F25 course offerings whose instructor is still unassigned, ordering the results by course code."
+    },
+    {
+      "id": "n14",
+      "label": "unrelated",
+      "sourceId": "m25-08",
+      "a": "Write a query that lists the code and title of every offering in term 'F25' that has no instructor yet, sorted by code.",
+      "b": "Write a query that computes the number of distinct student names."
+    },
+    {
+      "id": "n15",
+      "label": "paraphrase",
+      "sourceId": "m25-10",
+      "a": "Write an UPDATE statement that adds 5 seats to the capacity of every 'F25' offering, and explain what would happen if the WHERE clause were left out.",
+      "b": "Give an UPDATE query that increases the capacity of every F25 offering by five seats. Explain the effect of omitting the WHERE filter."
+    },
+    {
+      "id": "n16",
+      "label": "unrelated",
+      "sourceId": "m25-10",
+      "a": "Write an UPDATE statement that adds 5 seats to the capacity of every 'F25' offering, and explain what would happen if the WHERE clause were left out.",
+      "b": "Explain why SQL uses IS NULL rather than equality to test an absent value."
+    },
+    {
+      "id": "n17",
+      "label": "paraphrase",
+      "sourceId": "f25-04",
+      "a": "Write a query that returns each specialty with its number of appointments and its average fee, keeping only the specialties with at least 20 appointments.",
+      "b": "Write an SQL aggregate query showing the appointment count and mean fee per specialty, and retain only specialties that have 20 or more appointments."
+    },
+    {
+      "id": "n18",
+      "label": "unrelated",
+      "sourceId": "f25-04",
+      "a": "Write a query that returns each specialty with its number of appointments and its average fee, keeping only the specialties with at least 20 appointments.",
+      "b": "Explain why a CROSS JOIN can generate a Cartesian product of two tables."
+    },
+    {
+      "id": "n19",
+      "label": "paraphrase",
+      "sourceId": "f25-10",
+      "a": "Decompose R into BCNF, starting with the dependency A -> B. Show each step, and state whether the result is lossless and whether it preserves all the given dependencies.",
+      "b": "Starting from A -> B, decompose relation R into BCNF. Show the decomposition stages and determine if it is lossless and dependency preserving for all supplied dependencies."
+    },
+    {
+      "id": "n20",
+      "label": "unrelated",
+      "sourceId": "f25-10",
+      "a": "Decompose R into BCNF, starting with the dependency A -> B. Show each step, and state whether the result is lossless and whether it preserves all the given dependencies.",
+      "b": "Define partial dependency and describe the requirement for second normal form."
+    }
+  ]
+}

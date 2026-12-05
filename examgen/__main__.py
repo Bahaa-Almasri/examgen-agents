@@ -43,6 +43,39 @@ def _export_graph(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ingest_sample(args: argparse.Namespace) -> int:
+    from examgen.ingest.folder import ingest_course_folder, sample_course_dir
+
+    return _run_ingest(args.course, sample_course_dir(args.course))
+
+
+def _ingest(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    return _run_ingest(args.course, Path(args.dir))
+
+
+def _run_ingest(course_id: str, folder) -> int:
+    from examgen.config import get_settings
+    from examgen.ingest.folder import ingest_course_folder
+    from examgen.ingest.service import ChromaKnowledgeBase
+    from examgen.ports import KnowledgeBaseError
+    try:
+        report = ingest_course_folder(ChromaKnowledgeBase(get_settings()), course_id, folder)
+    except KnowledgeBaseError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    except OSError:
+        print("Could not read the course folder.", file=sys.stderr)
+        return 1
+    for document in report.documents:
+        warnings = f"; warnings: {', '.join(document.warnings)}" if document.warnings else ""
+        print(f"{document.external_id}: {document.chunk_count} chunks, {document.page_count} pages{warnings}")
+    for item in report.question_sets:
+        print(f"{item.external_id}: {item.question_count} questions")
+    return 0
+
+
 def _serve(args: argparse.Namespace) -> int:
     import logging
 
@@ -73,12 +106,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("ingest-sample", help="index the synthetic sample course shipped in sample_data/")
     p.add_argument("--course", default=DEFAULT_SAMPLE_COURSE, help="sample course id (default: %(default)s)")
-    p.set_defaults(func=_not_ready("ingest-sample", 3))
+    p.set_defaults(func=_ingest_sample)
 
     p = sub.add_parser("ingest", help="index a course folder laid out like sample_data/<course>/")
     p.add_argument("--course", required=True, help="course id")
     p.add_argument("--dir", required=True, help="folder with course.json and manifest.json (see sample_data/README.md)")
-    p.set_defaults(func=_not_ready("ingest", 3))
+    p.set_defaults(func=_ingest)
 
     p = sub.add_parser("demo", help="run one generation in-process and print every message and state change")
     p.add_argument("--course", default=DEFAULT_SAMPLE_COURSE, help="course id (default: %(default)s)")

@@ -1,0 +1,10 @@
+{
+  "courseId": "db101",
+  "examTitle": "Data Integrity and Transactions",
+  "examType": "Final",
+  "durationMinutes": 45,
+  "totalMarks": 24,
+  "problemCount": 3,
+  "units": ["Normalization", "Transactions & Concurrency"],
+  "instructions": "Use a fictional bicycle workshop and include a schedule with two transactions updating shared inventory."
+}

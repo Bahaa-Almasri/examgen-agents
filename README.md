@@ -26,9 +26,11 @@ checkpointed state instead of starting over.
 | HTTP API and `serve` (`examgen/api/`) | done |
 | Knowledge base: loaders, chunking, Chroma index, registry, `ingest`, `ingest-sample` | done |
 | Tools: `search_lectures`, `search_question_bank`, `course_catalog` | done |
-| Tools: `check_novelty` (and threshold calibration), `calculate` | in progress |
+| Tool: `check_novelty` (and threshold calibration) | in progress |
+| Tool: `calculate` | done |
 | Sample course `sample_data/db101/`: lectures, bank, past exams, retrieval gold set | done |
-| CLI demo with the message printer, evaluation, docs | in progress |
+| CLI demo with the message printer, docs | in progress |
+| Evaluation metrics, report and CLI | done |
 
 Until the knowledge base is in, the course, document and question-set endpoints answer `501`, and
 `/health` reports `indexStatus: Empty`. The agent system is tested end to end with scripted models and fake

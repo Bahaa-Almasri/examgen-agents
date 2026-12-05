@@ -1,0 +1,10 @@
+{
+  "courseId": "db101",
+  "examType": "Quiz",
+  "durationMinutes": 30,
+  "totalMarks": 10,
+  "units": [
+    "Operating Systems"
+  ],
+  "instructions": "Make a quiz on this unit."
+}

@@ -166,6 +166,16 @@ def test_structured_call_validates_with_context_and_normalizes():
     assert result.value.blueprint.units == ["Normalization"]
 
 
+def test_structured_call_validates_a_relaxed_wire_schema_against_the_model():
+    from examgen.llm import relaxed_json_schema
+
+    llm = ScriptedLLM([{"decision": "proceed"}, PROCEED])                   # first: no blueprint
+    result = structured_call(llm, IntakeResult, [HumanMessage("go")], wire_schema=relaxed_json_schema(IntakeResult),
+                             **NO_SLEEP)
+    assert isinstance(result.value, IntakeResult) and result.repaired and llm.schemas == ["IntakeResult"]
+    assert "needs a blueprint" in llm.calls[1][-1].content
+
+
 class RateLimited(Exception):
     code = 429
 

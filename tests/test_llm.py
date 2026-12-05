@@ -1,7 +1,9 @@
 """LLM factory, rate limiter and retry behavior (no network)."""
 
+from typing import Literal
+
 import pytest
-from pydantic import SecretStr
+from pydantic import BaseModel, Field, SecretStr
 
 from examgen.config import Settings
 from examgen.llm import (
@@ -15,7 +17,9 @@ from examgen.llm import (
     is_daily_quota,
     is_transient,
     make_chat_model,
+    relaxed_json_schema,
     structured_output_kwargs,
+    structured_schema,
     suggested_delay,
 )
 
@@ -38,6 +42,37 @@ def test_gemini_model_is_built_from_settings_without_network():
     assert model.model.endswith("gemini-test") and model.temperature == 0.3
     assert model.rate_limiter is get_rate_limiter(6)
     assert structured_output_kwargs(settings()) == {"method": "json_schema"}
+
+
+class _Slot(BaseModel):
+    kind: Literal["a", "b"]
+    maximum: float = Field(gt=0, le=100)                 # a field that shares a keyword's name
+
+
+class _Plan(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    slots: list[_Slot] = Field(min_length=1, max_length=15)
+
+
+def test_gemini_gets_the_schema_without_decoder_bounds():
+    def keywords(node, names=False) -> set[str]:
+        if isinstance(node, list):
+            return set().union(*map(keywords, node)) if node else set()
+        if not isinstance(node, dict):
+            return set()
+        here = set() if names else set(node)
+        return here.union(*(keywords(v, names=not names and k in ("properties", "$defs")) for k, v in node.items()))
+
+    bounds = {"exclusiveMinimum", "maximum", "minItems", "maxItems", "minLength", "maxLength"}
+    assert bounds <= keywords(_Plan.model_json_schema())
+    relaxed = relaxed_json_schema(_Plan)
+    assert not bounds & keywords(relaxed)
+    slot = relaxed["$defs"]["_Slot"]
+    assert set(slot["properties"]) == {"kind", "maximum"} and slot["required"] == ["kind", "maximum"]
+    assert slot["properties"]["kind"]["enum"] == ["a", "b"] and slot["properties"]["maximum"]["type"] == "number"
+    assert relaxed["properties"]["slots"]["items"] == {"$ref": "#/$defs/_Slot"} and relaxed["title"] == "_Plan"
+    assert structured_schema(settings(), _Plan) == relaxed
+    assert structured_schema(settings(llm_provider="openai"), _Plan) is _Plan
 
 
 def test_factory_uses_role_temperatures_and_caches():

@@ -414,6 +414,16 @@ def _usage(inp: int = 100, out: int = 20) -> dict[str, int]:
     return {"input_tokens": inp, "output_tokens": out, "total_tokens": inp + out}
 
 
+class _AnyObject:
+    """Stands in for a dict schema: the reply is passed on as it is, and validated by the caller."""
+
+    @staticmethod
+    def model_validate(payload: Any) -> Any:
+        if not isinstance(payload, dict):
+            raise ValueError("structured output is not a JSON object")
+        return payload
+
+
 @dataclass
 class ScriptedLLM:
     """A chat model double that plays back a script.
@@ -451,8 +461,14 @@ class ScriptedLLM:
         return self
 
     # Structured output ---------------------------------------------------------------------------
-    def with_structured_output(self, schema: type[BaseModel], include_raw: bool = False, **kwargs: Any):
-        self.schemas.append(schema.__name__)
+    def with_structured_output(self, schema: type[BaseModel] | dict[str, Any], include_raw: bool = False,
+                               **kwargs: Any):
+        """Like LangChain: a model class parses into the model, a JSON-schema dict into a plain dict."""
+        if isinstance(schema, dict):
+            self.schemas.append(schema["title"])
+            schema = _AnyObject
+        else:
+            self.schemas.append(schema.__name__)
 
         def run(messages: list[BaseMessage]) -> Any:
             step = self._next(messages)

@@ -131,13 +131,15 @@ def structured_call(llm: BaseChatModel, schema: type[M], messages: Sequence[AnyM
                     context: dict[str, Any] | None = None,
                     normalize: Callable[[M], M] | None = None,
                     output_kwargs: dict[str, Any] | None = None,
+                    wire_schema: type[BaseModel] | dict[str, Any] | None = None,
                     sleep: Callable[[float], None] = time.sleep) -> StructuredResult[M]:
     """Ask for a ``schema`` object and validate it with ``context``; repair once on failure.
 
     ``normalize`` applies mechanical fixes (keys, marks, ordering) before the context validation, so the
-    model is only asked to repair what code cannot fix.
+    model is only asked to repair what code cannot fix. ``wire_schema`` is what the model is shown, when that
+    differs from ``schema`` (see ``examgen.llm.structured_schema``); the reply is always validated against ``schema``.
     """
-    runnable = llm.with_structured_output(schema, include_raw=True, **(output_kwargs or {}))
+    runnable = llm.with_structured_output(wire_schema or schema, include_raw=True, **(output_kwargs or {}))
     conversation: list[AnyMessage] = list(messages)
     added: list[AnyMessage] = []
     usage = UsageStats()

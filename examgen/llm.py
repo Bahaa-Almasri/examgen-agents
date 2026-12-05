@@ -20,6 +20,7 @@ from langchain.chat_models import init_chat_model
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel
 from langchain_core.rate_limiters import InMemoryRateLimiter
+from pydantic import BaseModel
 
 from examgen.config import Settings
 
@@ -77,6 +78,36 @@ def make_chat_model(settings: Settings, temperature: float) -> BaseChatModel:
 def structured_output_kwargs(settings: Settings) -> dict[str, Any]:
     """Extra arguments for ``with_structured_output``: Gemini uses its native JSON-schema mode."""
     return {"method": "json_schema"} if settings.llm_provider == "google_genai" else {}
+
+
+#: JSON-schema bounds Gemini compiles into its decoder. Nested ones (a bounded list of bounded lists of bounded
+#: numbers) make it reject the schema with "too many states for serving".
+_DECODER_BOUNDS = frozenset({"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minItems", "maxItems",
+                             "minLength", "maxLength", "pattern", "format"})
+
+
+def relaxed_json_schema(schema: type[BaseModel]) -> dict[str, Any]:
+    """``schema``'s JSON schema without numeric, length and item-count bounds.
+
+    The model is still asked for the same shape, types and enums; the bounds are enforced afterwards, when the
+    reply is validated against ``schema`` (and repaired once if it breaks one).
+    """
+    def strip(node: Any, *, names: bool = False) -> Any:
+        if isinstance(node, list):
+            return [strip(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        if names:                                   # a properties / $defs map: its keys are names, not keywords
+            return {key: strip(value) for key, value in node.items()}
+        return {key: strip(value, names=key in ("properties", "$defs"))
+                for key, value in node.items() if key not in _DECODER_BOUNDS}
+
+    return strip(schema.model_json_schema())
+
+
+def structured_schema(settings: Settings, schema: type[BaseModel]) -> type[BaseModel] | dict[str, Any]:
+    """The schema to hand ``with_structured_output``: relaxed for Gemini, the model itself otherwise."""
+    return relaxed_json_schema(schema) if settings.llm_provider == "google_genai" else schema
 
 
 class ChatModelFactory:

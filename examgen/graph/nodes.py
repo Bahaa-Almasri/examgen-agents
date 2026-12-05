@@ -48,7 +48,7 @@ from examgen.graph.schemas import (
     normalize_review,
 )
 from examgen.graph.state import CourseProfile, ExamGenState, Hints, SourceRef, UsageStats
-from examgen.llm import ChatModelFactory, Role, structured_output_kwargs
+from examgen.llm import ChatModelFactory, Role, structured_output_kwargs, structured_schema
 from examgen.ports import CourseNotFound, KnowledgeBase
 from examgen.tools import build_tools
 from examgen.tools.base import (
@@ -193,7 +193,8 @@ class Nodes:
 
     def _structured(self, role: Role, schema, messages, **kwargs):
         return structured_call(self.llm(role), schema, messages, sleep=self.deps.sleep,
-                               output_kwargs=structured_output_kwargs(self.settings), **kwargs)
+                               output_kwargs=structured_output_kwargs(self.settings),
+                               wire_schema=structured_schema(self.settings, schema), **kwargs)
 
     def _units(self, state: ExamGenState) -> list[str]:
         return state.course_profile.units if state.course_profile else []

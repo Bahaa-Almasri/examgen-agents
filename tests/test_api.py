@@ -22,7 +22,6 @@ from examgen.contract import (
     ProblemDetails,
     QuestionSetSummary,
 )
-from examgen.ingest.service import ChromaKnowledgeBase
 from examgen.runtime.runner import GenerationRunner
 from tests.fakes import FakeToolbox, ScriptedLLM, seeded_kb
 from tests.test_contract import load
@@ -66,6 +65,16 @@ def service() -> Service:
     return Service()
 
 
+class Unfinished:
+    """A knowledge base whose every method is still unimplemented."""
+
+    def __getattr__(self, name: str):
+        def method(*args, **kwargs):
+            raise NotImplementedError(f"{name} is not implemented yet")
+
+        return method
+
+
 # --------------------------------------------------------------------------------------------------
 # Health, auth, ids, errors
 # --------------------------------------------------------------------------------------------------
@@ -80,7 +89,7 @@ def test_health_needs_no_key_and_matches_the_contract(service):
 
 
 def test_health_answers_when_the_index_is_not_available():
-    s = Service(kb=ChromaKnowledgeBase(Settings(_env_file=None)))
+    s = Service(kb=Unfinished())
     health = Health.model_validate(s.client.get("/health").json())
     assert health.index_status == "Empty" and health.course_count == 0
 
@@ -126,7 +135,7 @@ def test_malformed_json_is_400(service):
 
 
 def test_unimplemented_parts_answer_501_and_crashes_500():
-    s = Service(kb=ChromaKnowledgeBase(Settings(_env_file=None)))
+    s = Service(kb=Unfinished())
     assert_problem(s.client.put("/v1/courses/db101", headers=AUTH, json={"courseCode": "DB", "courseTitle": "T"}),
                    501)
 

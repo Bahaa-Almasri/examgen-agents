@@ -26,9 +26,9 @@ from examgen.tools.base import (
 from tests.fakes import UNITS, FakeKnowledgeBase, FakeToolbox, HashEmbeddings, cosine, seeded_kb
 
 
-def test_knowledge_base_implementations_match_the_protocol():
+def test_knowledge_base_implementations_match_the_protocol(tmp_path):
     assert isinstance(FakeKnowledgeBase(), KnowledgeBase)
-    assert isinstance(ChromaKnowledgeBase(Settings(_env_file=None)), KnowledgeBase)
+    assert isinstance(ChromaKnowledgeBase(Settings(_env_file=None, data_dir=tmp_path)), KnowledgeBase)
 
 
 def test_fake_knowledge_base_behaves_like_the_contract_says():

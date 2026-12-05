@@ -70,3 +70,13 @@ def test_env_example_is_valid_config(tmp_path: Path):
     s = Settings(_env_file=env_file)
     assert s.llm_max_rpm == 8
     assert s.novelty_similar == 0.80
+
+
+def test_unfinished_commands_exit_1_with_a_message(monkeypatch, capsys):
+    import examgen.__main__ as cli
+
+    monkeypatch.setattr(cli, "_export_schema", cli._not_ready("export-schema", 1))
+    assert cli.main(["export-schema"]) == 1
+    assert "'export-schema' is not implemented yet (build phase 1)." in capsys.readouterr().err
+    with pytest.raises(NotImplementedError):
+        cli._not_ready("demo", 6)(None)

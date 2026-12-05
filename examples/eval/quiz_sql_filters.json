@@ -1,0 +1,12 @@
+{
+  "courseId": "db101",
+  "examTitle": "SQL Filtering",
+  "examType": "Quiz",
+  "durationMinutes": 20,
+  "totalMarks": 8,
+  "problemCount": 2,
+  "questionMix": { "trueFalse": 1, "freeForm": 2 },
+  "difficultyMix": { "easy": 0.67, "medium": 0.33 },
+  "units": ["SQL Basics"],
+  "instructions": "Use a fictional observatory's booking table to test filtering rows and handling NULL."
+}

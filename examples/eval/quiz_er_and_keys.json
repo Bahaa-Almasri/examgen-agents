@@ -1,0 +1,12 @@
+{
+  "courseId": "db101",
+  "examTitle": "Data Modeling and Keys",
+  "examType": "Quiz",
+  "durationMinutes": 20,
+  "totalMarks": 10,
+  "problemCount": 2,
+  "questionMix": { "mcq": 2, "trueFalse": 1, "freeForm": 1 },
+  "difficultyMix": { "easy": 0.5, "medium": 0.5 },
+  "units": ["ER Modeling", "Relational Model & Keys"],
+  "instructions": "Use a fictional community seed library to assess cardinality and candidate keys."
+}

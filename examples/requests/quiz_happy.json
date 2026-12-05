@@ -1,0 +1,18 @@
+{
+  "courseId": "db101",
+  "examType": "Quiz",
+  "durationMinutes": 30,
+  "totalMarks": 10,
+  "examTitle": "Normalization and SQL Quiz",
+  "problemCount": 2,
+  "questionMix": {
+    "mcq": 1,
+    "trueFalse": 1,
+    "freeForm": 1
+  },
+  "units": [
+    "Normalization",
+    "SQL Joins & Aggregation"
+  ],
+  "instructions": "Draft original questions on 3NF and aggregate joins. Include one short worked problem."
+}

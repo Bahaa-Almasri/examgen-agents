@@ -93,6 +93,36 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _demo(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from rich.console import Console
+
+    from examgen.config import PROJECT_ROOT, get_settings
+    from examgen.contract import GenerationRequest
+    from examgen.ingest.service import ChromaKnowledgeBase
+    from examgen.runtime.demo import run_demo
+    from examgen.runtime.runner import GenerationRunner
+
+    settings = get_settings()
+    request = GenerationRequest.model_validate_json(Path(args.request).read_text(encoding="utf-8"))
+    kb = ChromaKnowledgeBase(settings)
+    runner = GenerationRunner(settings, kb)
+
+    def read_line() -> str | None:
+        try:
+            return input("> ")
+        except EOFError:
+            return None
+
+    try:
+        run_demo(runner, request, console=Console(), out_dir=PROJECT_ROOT / "out",
+                 read_line=read_line, verbose=args.verbose, quiet=args.quiet)
+    finally:
+        runner.shutdown()
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m examgen",
@@ -119,7 +149,7 @@ def build_parser() -> argparse.ArgumentParser:
     verbosity = p.add_mutually_exclusive_group()
     verbosity.add_argument("--verbose", action="store_true", help="print full message contents")
     verbosity.add_argument("--quiet", action="store_true", help="print node names only")
-    p.set_defaults(func=_not_ready("demo", 6))
+    p.set_defaults(func=_demo)
 
     p = sub.add_parser("serve", help="start the HTTP API (single worker)")
     p.add_argument("--host", default=None, help="bind address (default: HOST from .env)")

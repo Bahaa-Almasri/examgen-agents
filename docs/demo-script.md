@@ -67,7 +67,8 @@ A flow that covers every part, in order:
    suggested reply. The coverage table at the top gains a row per run and ticks the paths each one took.
 7. **Result.** Finish on *Exam draft*.
 
-The quiz makes roughly 15 to 20 model calls per turn, and `LLM_MAX_RPM` spaces them out, so a turn takes a few minutes.
+A full generation makes about 20 to 35 model calls, and `LLM_MAX_RPM` spaces them out (8 per minute by default),
+so it takes about 2.5 to 4.5 minutes (see `docs/evaluation.md`); a feedback turn is shorter.
 The off-topic and unknown-unit scenarios make one call, and the no-sources scenario makes none. Every finished
 turn is saved and listed under Runs: reopen it and use the replay bar (← and →, space to play) to narrate
 without calling the model again. Keys 1 to 7 switch tabs.

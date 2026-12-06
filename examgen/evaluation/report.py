@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from examgen.evaluation.generation import EvalSummary, RunMetrics
-from examgen.evaluation.novelty import Calibration
+from examgen.evaluation.novelty import LABELS, Calibration
 from examgen.evaluation.retrieval import RetrievalQuality
 
 
@@ -31,6 +31,11 @@ def _cell(value: object) -> str:
     if isinstance(value, float):
         return f"{value:.2f}"
     return " ".join(str(value).splitlines()).replace("\\", "\\\\").replace("|", "\\|")
+
+
+def _similarity(value: float) -> str:
+    """Three decimals, so a score just under a two-decimal threshold doesn't print as equal to it."""
+    return f"{value:.3f}"
 
 
 def _table(headers: Sequence[str], rows: Sequence[Sequence[object]]) -> list[str]:
@@ -106,19 +111,31 @@ def render_report(context: ReportContext, runs: Sequence[RunMetrics], summary: E
     if calibration is None:
         lines.append("Not run.")
     else:
-        lines.extend(_table(("Metric", "Value"), [
-            ("Minimum paraphrase similarity", calibration.paraphrase_min),
-            ("Maximum unrelated similarity", calibration.unrelated_max),
-            ("Separable", calibration.separable),
-        ]))
+        metrics: list[tuple[str, object]] = [
+            ("Minimum paraphrase similarity", _similarity(calibration.paraphrase_min)),
+            ("Maximum unrelated similarity", _similarity(calibration.unrelated_max)),
+        ]
+        if calibration.related_max is not None:
+            metrics.append(("Maximum related similarity", _similarity(calibration.related_max)))
+        lines.extend(_table(("Metric", "Value"), [*metrics, ("Separable", calibration.separable)]))
         lines.append("")
         lines.extend(_table(("Threshold", "In use", "Suggested"), [
             ("Similar", context.novelty_similar, calibration.similar),
             ("Too similar", context.novelty_too_similar, calibration.too_similar),
         ]))
+        lines.extend(("", "Pairs at or above the thresholds in use. Paraphrases should reach them; related pairs "
+                      "(a new question on the same concept) should stay below Too similar, and unrelated pairs "
+                      "below Similar.", ""))
+        rows = []
+        for label in LABELS:
+            found = [s.similarity for s in calibration.scores if s.pair.label == label]
+            if found:
+                rows.append((label, f"{sum(v >= context.novelty_similar for v in found)} of {len(found)}",
+                             f"{sum(v >= context.novelty_too_similar for v in found)} of {len(found)}"))
+        lines.extend(_table(("Label", "At or above Similar", "At or above Too similar"), rows))
         lines.append("")
         lines.extend(_table(("ID", "Label", "Source ID", "Similarity"), [
-            (score.pair.id, score.pair.label, score.pair.source_id, score.similarity)
+            (score.pair.id, score.pair.label, score.pair.source_id, _similarity(score.similarity))
             for score in calibration.scores
         ]))
     return "\n".join(lines) + "\n"

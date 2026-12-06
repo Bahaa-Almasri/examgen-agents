@@ -139,6 +139,76 @@
       "sourceId": "f25-10",
       "a": "Decompose R into BCNF, starting with the dependency A -> B. Show each step, and state whether the result is lossless and whether it preserves all the given dependencies.",
       "b": "Define partial dependency and describe the requirement for second normal form."
+    },
+    {
+      "id": "n21",
+      "label": "related",
+      "sourceId": "b-106",
+      "a": "A gym has members, each identified by a membership number, and fitness classes, each identified by a class code. A member may enrol in many classes and a class has many members, and the enrolment date is recorded for every enrolment. Describe an ER design: the entity sets with their keys, the relationship set with its cardinality ratio, and where the enrolment date belongs.",
+      "b": "In a library ER diagram, a book can have several authors and an author can write several books. Explain why the position of an author on a book (first author, second author, and so on) must be an attribute of the relationship set and not of BOOK or AUTHOR."
+    },
+    {
+      "id": "n22",
+      "label": "related",
+      "sourceId": "b-206",
+      "a": "Map the many-to-many relationship ATTENDS between STUDENT(student_id, name) and EVENT(event_id, title), which has the attribute registered_on, to relations. Give the primary key and the foreign keys of each relation.",
+      "b": "PROJECT(project_id, name) and EMPLOYEE(emp_id, name) are linked by a many-to-many WORKS_ON relationship that records the hours worked. Explain why WORKS_ON needs a relation of its own and why its primary key combines both foreign keys."
+    },
+    {
+      "id": "n23",
+      "label": "related",
+      "sourceId": "b-306",
+      "a": "Write an SQL statement that creates a table course with a course_code of up to 10 characters as the primary key, a title of up to 100 characters that is required, and a credits column whose value must be between 1 and 8.",
+      "b": "Write an SQL statement that adds a constraint to the existing table room so that its capacity must be greater than zero, and explain what happens to an INSERT that breaks the constraint."
+    },
+    {
+      "id": "n24",
+      "label": "related",
+      "sourceId": "b-506",
+      "a": "R(A, B, C, D) has the functional dependencies A -> B and C -> D. Find all candidate keys of R and justify your answer with attribute closures.",
+      "b": "R(P, Q, S, T) has the functional dependencies P -> Q, Q -> S and S -> T. Compute the closure of {Q} and decide whether P is a candidate key of R."
+    },
+    {
+      "id": "n25",
+      "label": "related",
+      "sourceId": "b-607",
+      "a": "State the write-ahead logging rule and explain how it supports atomicity and durability.",
+      "b": "After a crash, recovery runs a redo phase and an undo phase. Explain what each phase does and which log records it needs."
+    },
+    {
+      "id": "n26",
+      "label": "related",
+      "sourceId": "m25-04",
+      "a": "Map the relationship set that records trips to a relation, assuming a driver makes at most one trip per day. Give its attributes, its primary key and its foreign keys.",
+      "b": "A nurse is assigned to at most one ward per shift. Map the ASSIGNED_TO relationship between NURSE and WARD to a relation and explain how this rule decides its primary key."
+    },
+    {
+      "id": "n27",
+      "label": "related",
+      "sourceId": "m25-08",
+      "a": "Write a query that lists the code and title of every offering in term 'F25' that has no instructor yet, sorted by code.",
+      "b": "Write a query that lists the name of every member who has never borrowed a book, using a LEFT OUTER JOIN, sorted by name."
+    },
+    {
+      "id": "n28",
+      "label": "related",
+      "sourceId": "m25-10",
+      "a": "Write an UPDATE statement that adds 5 seats to the capacity of every 'F25' offering, and explain what would happen if the WHERE clause were left out.",
+      "b": "Write a DELETE statement that removes every loan returned before 2020, and explain why it is safer to run the matching SELECT first."
+    },
+    {
+      "id": "n29",
+      "label": "related",
+      "sourceId": "f25-04",
+      "a": "Write a query that returns each specialty with its number of appointments and its average fee, keeping only the specialties with at least 20 appointments.",
+      "b": "Write a query that returns each city with its number of members, keeping only the cities with more than 50 members, sorted by that number from highest to lowest."
+    },
+    {
+      "id": "n30",
+      "label": "related",
+      "sourceId": "f25-10",
+      "a": "Decompose R into BCNF, starting with the dependency A -> B. Show each step, and state whether the result is lossless and whether it preserves all the given dependencies.",
+      "b": "R(E, F, G) has the key {E, F} and the functional dependency F -> G. Show that R is not in BCNF and give a BCNF decomposition of R."
     }
   ]
 }

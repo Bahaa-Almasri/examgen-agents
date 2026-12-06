@@ -64,34 +64,53 @@
 
 | Metric | Value |
 | --- | --- |
-| Minimum paraphrase similarity | 0.82 |
-| Maximum unrelated similarity | 0.68 |
+| Minimum paraphrase similarity | 0.818 |
+| Maximum unrelated similarity | 0.681 |
+| Maximum related similarity | 0.899 |
 | Separable | yes |
 
 | Threshold | In use | Suggested |
 | --- | --- | --- |
-| Similar | 0.80 | 0.73 |
-| Too similar | 0.90 | 0.77 |
+| Similar | 0.80 | 0.80 |
+| Too similar | 0.90 | 0.90 |
+
+Pairs at or above the thresholds in use. Paraphrases should reach them; related pairs (a new question on the same concept) should stay below Too similar, and unrelated pairs below Similar.
+
+| Label | At or above Similar | At or above Too similar |
+| --- | --- | --- |
+| paraphrase | 10 of 10 | 6 of 10 |
+| related | 1 of 10 | 0 of 10 |
+| unrelated | 0 of 10 | 0 of 10 |
 
 | ID | Label | Source ID | Similarity |
 | --- | --- | --- | --- |
-| n01 | paraphrase | b-106 | 0.93 |
-| n02 | unrelated | b-106 | 0.59 |
-| n03 | paraphrase | b-206 | 0.94 |
-| n04 | unrelated | b-206 | 0.65 |
-| n05 | paraphrase | b-306 | 0.95 |
-| n06 | unrelated | b-306 | 0.57 |
-| n07 | paraphrase | b-506 | 0.82 |
-| n08 | unrelated | b-506 | 0.52 |
-| n09 | paraphrase | b-607 | 0.91 |
-| n10 | unrelated | b-607 | 0.57 |
-| n11 | paraphrase | m25-04 | 0.87 |
-| n12 | unrelated | m25-04 | 0.62 |
-| n13 | paraphrase | m25-08 | 0.85 |
-| n14 | unrelated | m25-08 | 0.68 |
-| n15 | paraphrase | m25-10 | 0.83 |
-| n16 | unrelated | m25-10 | 0.50 |
-| n17 | paraphrase | f25-04 | 0.93 |
-| n18 | unrelated | f25-04 | 0.51 |
-| n19 | paraphrase | f25-10 | 0.92 |
-| n20 | unrelated | f25-10 | 0.55 |
+| n01 | paraphrase | b-106 | 0.926 |
+| n02 | unrelated | b-106 | 0.591 |
+| n03 | paraphrase | b-206 | 0.941 |
+| n04 | unrelated | b-206 | 0.652 |
+| n05 | paraphrase | b-306 | 0.947 |
+| n06 | unrelated | b-306 | 0.571 |
+| n07 | paraphrase | b-506 | 0.818 |
+| n08 | unrelated | b-506 | 0.518 |
+| n09 | paraphrase | b-607 | 0.911 |
+| n10 | unrelated | b-607 | 0.571 |
+| n11 | paraphrase | m25-04 | 0.871 |
+| n12 | unrelated | m25-04 | 0.620 |
+| n13 | paraphrase | m25-08 | 0.849 |
+| n14 | unrelated | m25-08 | 0.681 |
+| n15 | paraphrase | m25-10 | 0.827 |
+| n16 | unrelated | m25-10 | 0.501 |
+| n17 | paraphrase | f25-04 | 0.925 |
+| n18 | unrelated | f25-04 | 0.509 |
+| n19 | paraphrase | f25-10 | 0.921 |
+| n20 | unrelated | f25-10 | 0.548 |
+| n21 | related | b-106 | 0.694 |
+| n22 | related | b-206 | 0.780 |
+| n23 | related | b-306 | 0.702 |
+| n24 | related | b-506 | 0.899 |
+| n25 | related | b-607 | 0.657 |
+| n26 | related | m25-04 | 0.713 |
+| n27 | related | m25-08 | 0.728 |
+| n28 | related | m25-10 | 0.618 |
+| n29 | related | f25-04 | 0.699 |
+| n30 | related | f25-10 | 0.757 |

@@ -220,11 +220,32 @@ def make_embeddings(settings: Settings) -> Embeddings:
                        api_key)
 
 
+class FastEmbedEmbeddings(Embeddings):
+    """A local FastEmbed (ONNX) model behind LangChain's ``Embeddings`` interface.
+
+    Same calls and settings as the former ``langchain_community`` wrapper (max length 512, batches of 256),
+    so the vectors, and any index built with them, stay the same.
+    """
+
+    MAX_LENGTH = 512
+    BATCH_SIZE = 256
+
+    def __init__(self, model_name: str, cache_dir: str | None = None) -> None:
+        from fastembed import TextEmbedding
+
+        self.model_name = model_name
+        self._model = TextEmbedding(model_name=model_name, max_length=self.MAX_LENGTH, cache_dir=cache_dir)
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [vector.tolist() for vector in self._model.embed(list(texts), batch_size=self.BATCH_SIZE)]
+
+    def embed_query(self, text: str) -> list[float]:
+        return next(iter(self._model.query_embed(text, batch_size=self.BATCH_SIZE))).tolist()
+
+
 @lru_cache(maxsize=4)
 def _embeddings(provider: str, model: str, cache_dir: str, api_key: str | None) -> Embeddings:
     if provider == "fastembed":
-        from langchain_community.embeddings import FastEmbedEmbeddings
-
         return FastEmbedEmbeddings(model_name=model, cache_dir=cache_dir)
     if not api_key:
         raise LLMConfigError("EMBEDDINGS_PROVIDER=google needs GOOGLE_API_KEY in .env.")

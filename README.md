@@ -205,5 +205,5 @@ document text at INFO level, and error responses never include internal details.
 
 ## Attribution
 
-Built on LangGraph, LangChain (`langchain-core`, `langchain-google-genai`, `langchain-chroma`), Chroma,
-FastEmbed, FastAPI, Uvicorn, Pydantic and pytest. The language model is Google Gemini through its API.
+Built on LangGraph, LangChain (`langchain-core`, `langchain-google-genai`, `langchain-text-splitters`), Chroma,
+FastEmbed, FastAPI, Uvicorn, Pydantic, pypdf, python-docx, python-pptx, Rich and pytest. The language model is Google Gemini through its API.

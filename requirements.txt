@@ -1,34 +1,32 @@
-# Unpinned while the project is scaffolded. Exact versions are pinned once everything works.
+# Python 3.11 or 3.12. Direct dependencies, pinned to the versions the test suite and the evaluation ran with.
 
 # LangChain / LangGraph
-langgraph
-langchain
-langchain-core
-langchain-community
-langchain-google-genai
-langchain-chroma
-langchain-text-splitters
+langgraph==1.2.25
+langchain==1.5.2
+langchain-core==1.9.0
+langchain-google-genai==4.5.4
+langchain-text-splitters==1.2.0
 
 # Retrieval
-chromadb
-fastembed
+chromadb==1.5.9
+fastembed==0.9.1
 
 # Document loaders
-pypdf
-python-docx
-python-pptx
+pypdf==7.2.0
+python-docx==1.2.0
+python-pptx==1.0.2
 
-# HTTP service
-fastapi
-uvicorn[standard]
-python-multipart
-httpx
+# HTTP service (python-multipart: form uploads; httpx: FastAPI's test client)
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34
+httpx==0.29.0
 
-# Models, config, CLI output
-pydantic>=2
-pydantic-settings
-python-dotenv
-rich
+# Models, config, CLI output (python-dotenv: pydantic-settings reads .env with it)
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+rich==15.0.0
 
 # Tests
-pytest
+pytest==9.2.0

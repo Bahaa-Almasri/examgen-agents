@@ -31,12 +31,14 @@ checkpointed state instead of starting over.
 | Sample course `sample_data/db101/`: lectures, bank, past exams, retrieval gold set | done |
 | CLI demo with the message printer, demo script (`docs/demo-script.md`) | done |
 | Evaluation metrics, report and CLI | done |
+| Demo console: React UI over the running graph (`examgen/ui/`, `ui/`) | done |
 
 ## Prerequisites
 
 - Python 3.11 or 3.12
 - A free Google Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) (needed only for
   generation; ingestion and retrieval run without one)
+- Node.js 20.19+ or 22.12+, only to build the demo console
 
 ## Setup
 
@@ -73,9 +75,43 @@ python -m examgen --help
 | `ingest` | Index a course folder |
 | `demo` | Run a generation in-process, printing every message, state change and checkpoint |
 | `serve` | Start the HTTP API on `HOST:PORT` (one worker) |
+| `ui` | Start the demo console on `127.0.0.1:8200` |
 | `eval` | Run the evaluation and write `docs/evaluation.md` |
 | `export-schema` | Write the HTTP contract's JSON Schema to `contract/schema/` |
 | `export-graph` | Write the compiled graph as Mermaid to `docs/graph.mmd` |
+
+## Demo console
+
+A browser UI that runs the graph in-process and shows each step as it happens. It is for demonstrations and
+debugging and is not part of the HTTP API.
+
+```bash
+cd ui
+npm install
+npm run build
+cd ..
+python -m examgen ingest-sample   # once
+python -m examgen ui              # then open http://127.0.0.1:8200
+```
+
+To work on the UI itself, keep `python -m examgen ui` running and start `npm run dev` in `ui/`. Vite serves
+the page on port 5173 and forwards `/ui-api` to the console.
+
+The left panel holds five ready scenarios (the request files in `examples/requests/`) and, once a run ends, a
+feedback box with suggested messages. Each tab covers one part of the system:
+
+| Tab | What it shows |
+|---|---|
+| Multi-agent workflow | The compiled graph with one lane per agent, the path walked so far, a step timeline and the selected step's detail |
+| Tools & vector RAG | Every tool call (chosen by a model or made by code) with its arguments and result, and a search box over the same Chroma index |
+| Messages & tool calls | Each agent's history: System, Human, AI (with tool calls) and Tool messages, linked by `tool_call_id` |
+| State & checkpoints | The thread's checkpoint history and the state at each checkpoint, with changed fields highlighted |
+| Structured output | Every validated output, its JSON and its Pydantic JSON Schema |
+| Conditional routing | Each router call with the state it read and the branch it took, and the paths each run covered |
+| Exam draft | The assembled draft with its answer key and quality report |
+
+The replay bar steps through a finished run (← and →, space to play), and keys 1 to 7 switch tabs. Finished
+turns are saved to `out/ui-runs/` and listed under Runs, so they can be reopened without calling the model.
 
 ## How it works
 

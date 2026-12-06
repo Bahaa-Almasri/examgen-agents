@@ -93,6 +93,24 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ui(args: argparse.Namespace) -> int:
+    import logging
+
+    import uvicorn
+
+    from examgen.config import get_settings
+    from examgen.ui.server import UI_DIST, create_ui_app
+
+    settings = get_settings()
+    logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    app = create_ui_app(settings)
+    if not (UI_DIST / "index.html").is_file():
+        print("The page is not built yet: run `npm install` and `npm run build` in ui/ (or `npm run dev`).")
+    print(f"Demo console: http://{args.host}:{args.port}")
+    uvicorn.run(app, host=args.host, port=args.port, workers=1, log_level="warning")
+    return 0
+
+
 def _demo(args: argparse.Namespace) -> int:
     from pathlib import Path
 
@@ -208,6 +226,11 @@ def build_parser() -> argparse.ArgumentParser:
     verbosity.add_argument("--verbose", action="store_true", help="print full message contents")
     verbosity.add_argument("--quiet", action="store_true", help="print node names only")
     p.set_defaults(func=_demo)
+
+    p = sub.add_parser("ui", help="start the demo console: a web page that shows each graph step live")
+    p.add_argument("--host", default="127.0.0.1", help="bind address (default: %(default)s; it has no auth)")
+    p.add_argument("--port", type=int, default=8200, help="port (default: %(default)s)")
+    p.set_defaults(func=_ui)
 
     p = sub.add_parser("serve", help="start the HTTP API (single worker)")
     p.add_argument("--host", default=None, help="bind address (default: HOST from .env)")

@@ -1,0 +1,15 @@
+{
+  "courseId": "db101",
+  "examType": "Quiz",
+  "durationMinutes": 20,
+  "totalMarks": 10,
+  "units": [
+    "Normalization"
+  ],
+  "instructions": "Draft a short quiz on normal forms.",
+  "sources": {
+    "useLectures": false,
+    "useBanks": false,
+    "usePastExams": false
+  }
+}

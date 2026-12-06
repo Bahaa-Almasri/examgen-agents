@@ -178,18 +178,21 @@ class GenerationRunner:
     # public API
     # ----------------------------------------------------------------------------------------------
 
-    def start(self, request: GenerationRequest) -> Generation:
-        """Start a generation in the background. Raises CourseNotFound or GenerationBusy."""
+    def start(self, request: GenerationRequest, on_step: StepCallback | None = None) -> Generation:
+        """Start a generation in the background. Raises CourseNotFound or GenerationBusy.
+
+        ``on_step`` (optional) sees every graph step, on the generation's worker thread.
+        """
         record = self._new_record(request)
         self._acquire()
         payload = {"generation_id": record.generation_id, "course_id": request.course_id, "request": request}
-        self._submit(record, payload)
+        self._submit(record, payload, on_step)
         return self.get(record.generation_id)
 
-    def feedback(self, generation_id: str, message: str) -> Generation:
+    def feedback(self, generation_id: str, message: str, on_step: StepCallback | None = None) -> Generation:
         """Continue a Completed or NeedsClarification generation in the background."""
         record = self._begin_feedback(generation_id, acquire=True)
-        self._submit(record, {"pending_feedback": message})
+        self._submit(record, {"pending_feedback": message}, on_step)
         return self.get(generation_id)
 
     def run_sync(self, request: GenerationRequest, on_step: StepCallback | None = None) -> Generation:
@@ -280,10 +283,10 @@ class GenerationRunner:
         if not self._slots.acquire(blocking=False):
             raise GenerationBusy()
 
-    def _submit(self, record: _Record, payload: dict[str, Any]) -> None:
+    def _submit(self, record: _Record, payload: dict[str, Any], on_step: StepCallback | None = None) -> None:
         def job() -> None:
             try:
-                self._execute(record, payload, None)
+                self._execute(record, payload, on_step)
             finally:
                 self._slots.release()
 

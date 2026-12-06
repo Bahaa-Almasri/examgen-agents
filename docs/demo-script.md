@@ -40,3 +40,33 @@ from 1 to 2 when the revised exam completes.
 
 Use `--verbose` for complete step messages and `--quiet` for one line per step.
 Each latest generation response is saved in the ignored `out/` folder.
+
+## Demo console
+
+The console (`python -m examgen ui`, see the README) shows the same run in a browser, one tab per part of the
+system. Build it and ingest the sample course before recording, then open http://127.0.0.1:8200.
+
+A flow that covers every part, in order:
+
+1. **Multi-agent workflow.** Run *Quiz on normalization and SQL joins*. The highlighted node moves across the
+   agent lanes while the timeline fills in. Click a timeline row to show that step's agent, messages, routing
+   decision and checkpoint.
+2. **Tools and vector RAG.** On *Tools & vector RAG*, pick a `search_lectures` call: the AIMessage asks for the
+   tool, the ToolNode runs it, and the ToolMessage returns the retrieved chunks. Then open the playground, run a
+   preset query, and point out the embedding size and the cosine scores.
+3. **Message types.** On *Messages & tool calls*, pick an agent and scroll through its System, Human, AI and Tool
+   messages. Each tool result is linked to its call by `tool_call_id`.
+4. **State and checkpoints.** On *State & checkpoints*, pick a checkpoint; the fields that changed are
+   highlighted. Send one of the suggested feedback messages from the left panel: turn 2 runs on the same
+   `thread_id`, goes `load_context → interpret_feedback`, and keeps the earlier plan and drafts.
+5. **Structured output.** On *Structured output*, step through IntakeResult, ExamPlan, ProblemDraft,
+   ReviewReport and FeedbackPlan, and open the JSON Schema of one of them.
+6. **Conditional routing.** On *Conditional routing*, show the router calls and the branch each one took. Then
+   run the *off-topic*, *unknown unit* and *no sources* scenarios; answer the clarifying question with the
+   suggested reply. The coverage table at the top gains a row per run and ticks the paths each one took.
+7. **Result.** Finish on *Exam draft*.
+
+The quiz makes roughly 15 to 20 model calls per turn, and `LLM_MAX_RPM` spaces them out, so a turn takes a few minutes.
+The off-topic and unknown-unit scenarios make one call, and the no-sources scenario makes none. Every finished
+turn is saved and listed under Runs: reopen it and use the replay bar (← and →, space to play) to narrate
+without calling the model again. Keys 1 to 7 switch tabs.

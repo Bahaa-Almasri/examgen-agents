@@ -108,13 +108,13 @@ with suggested messages. Each tab covers one part of the system:
 
 | Tab | What it shows |
 |---|---|
-| Multi-agent workflow | The compiled graph with one lane per agent, the path walked so far, a step timeline and the selected step's detail |
-| Tools & vector RAG | Every tool call (chosen by a model or made by code) with its arguments and result, and a search box over the same Chroma index |
-| Messages & tool calls | Each agent's history: System, Human, AI (with tool calls) and Tool messages, linked by `tool_call_id` |
+| Agents at work | The compiled graph with one lane per agent, the path walked so far, a step timeline and the selected step's detail |
+| Tools & RAG | Every tool call (chosen by a model or made by code) with its arguments and result, and a search box over the same Chroma index |
+| Messages | Each agent's history: System, Human, AI (with tool calls) and Tool messages, linked by `tool_call_id` |
 | State & checkpoints | The thread's checkpoint history and the state at each checkpoint, with changed fields highlighted |
 | Structured output | Every validated output, its JSON and its Pydantic JSON Schema |
-| Conditional routing | Each router call with the state it read and the branch it took, and the paths each run covered |
-| Exam draft | The assembled draft with its answer key and quality report |
+| Routing | Each router call with the state it read and the branch it took, and the paths each run covered |
+| The exam | The assembled draft with its answer key and quality report |
 
 The replay bar steps through a finished run (← and →, space to play), and keys 1 to 7 switch tabs.
 `?compose=quiz` (or `midterm`, `clarify`, `reject`, `precheck`) opens a ready request when the page loads. Finished

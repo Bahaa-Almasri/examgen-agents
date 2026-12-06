@@ -12,20 +12,20 @@ import { StructuredTab } from "./components/StructuredTab";
 import { ToolsTab } from "./components/ToolsTab";
 import { WorkflowTab } from "./components/WorkflowTab";
 import { structuredRecords, stepsOf } from "./derive";
-import { STATUS_COLORS } from "./meta";
+import { AGENT_ORDER, AGENTS, STATUS_COLORS } from "./meta";
 import { blankRequest, type Req } from "./request";
 import type { ExamDraft, Graph, Info, QualityReport, Run, RunEvent, RunSummary, Scenario, SchemaInfo } from "./types";
 
 type Tab = "workflow" | "tools" | "messages" | "state" | "structured" | "routing" | "exam";
 
 const TABS: { id: Tab; label: string; req?: string }[] = [
-  { id: "workflow", label: "Multi-agent workflow", req: "1" },
-  { id: "tools", label: "Tools & vector RAG", req: "2" },
-  { id: "messages", label: "Messages & tool calls", req: "3" },
+  { id: "workflow", label: "Agents at work", req: "1" },
+  { id: "tools", label: "Tools & RAG", req: "2" },
+  { id: "messages", label: "Messages", req: "3" },
   { id: "state", label: "State & checkpoints", req: "4" },
   { id: "structured", label: "Structured output", req: "5" },
-  { id: "routing", label: "Conditional routing", req: "6" },
-  { id: "exam", label: "Exam draft" },
+  { id: "routing", label: "Routing", req: "6" },
+  { id: "exam", label: "The exam", req: "✓" },
 ];
 
 const lastSeq = (events: RunEvent[]) => (events.length ? events[events.length - 1].seq : 0);
@@ -297,12 +297,12 @@ export default function App() {
             <span className="muted">Open an exam request on the left, then press Generate exam</span>
           )}
         </div>
-        <div className="counters">
+        {run && <div className="counters">
           <Stat label="LLM calls" value={usage?.llm_calls ?? 0} />
           <Stat label="tool calls" value={usage?.tool_calls ?? 0} />
           <Stat label="tokens" value={usage ? (usage.input_tokens + usage.output_tokens).toLocaleString() : 0} />
           <Stat label="steps" value={steps.length} />
-        </div>
+        </div>}
         <div className="model">
           <div className="muted small">model</div>
           <Mono>{info?.llmModel || "not set"}</Mono>
@@ -355,7 +355,11 @@ export default function App() {
           )}
 
           <div className="content">
-            {tab === "workflow" && graph && (
+            {!run && tab === "workflow" && (
+              <Welcome onStart={() => { const quiz = scenarios.find((x) => x.id === "quiz"); if (quiz) compose(quiz); }}
+                ready={!!info?.course} />
+            )}
+            {run && tab === "workflow" && graph && (
               <WorkflowTab graph={graph} events={visible} steps={steps} current={current} onSelect={select} />
             )}
             {tab === "tools" && <ToolsTab steps={steps} info={info} />}
@@ -374,6 +378,33 @@ export default function App() {
         <RequestComposer key={composer.key} info={info} scenario={composer.scenario} initial={composer.request}
           busy={busy} error={composeError} onGenerate={(request) => start(composer.scenario, request)} onClose={closeComposer} />
       )}
+    </div>
+  );
+}
+
+function Welcome({ onStart, ready }: { onStart: () => void; ready: boolean }) {
+  return (
+    <div className="welcome">
+      <h1>Four AI agents draft an exam together</h1>
+      <p className="lead">
+        An instructor describes the exam they want. A LangGraph workflow passes the request through four agents that
+        search the course material, write the questions and review them, and returns a draft for the instructor.
+      </p>
+      <div className="welcome-agents">
+        {AGENT_ORDER.map((agent, i) => (
+          <div key={agent} className="welcome-agent" style={{ borderTopColor: AGENTS[agent].color }}>
+            <span className="welcome-num" style={{ background: AGENTS[agent].color }}>{i + 1}</span>
+            <b style={{ color: AGENTS[agent].color }}>{AGENTS[agent].label}</b>
+            <span>{AGENTS[agent].role}</span>
+          </div>
+        ))}
+      </div>
+      <ol className="welcome-steps">
+        <li><b>Pick an exam request</b> on the left, or write your own, and press <b>Generate exam</b>.</li>
+        <li><b>Watch the agents work</b>: the graph lights up step by step, and the banner says what is happening.</li>
+        <li><b>Look inside</b> with the tabs: tools and RAG, messages, state and checkpoints, structured output and routing.</li>
+      </ol>
+      <button className="primary big" onClick={onStart} disabled={!ready}>Open the quiz request ▸</button>
     </div>
   );
 }

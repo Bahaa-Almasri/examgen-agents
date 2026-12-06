@@ -52,20 +52,20 @@ A flow that covers every part, in order:
    instructor asks for (read the instructions aloud), then press **Generate exam**. The banner keeps the request
    on screen and describes each step in plain words. The highlighted node moves across the agent lanes while the
    timeline fills in. Click a timeline row to show that step's agent, messages, routing decision and checkpoint.
-2. **Tools and vector RAG.** On *Tools & vector RAG*, pick a `search_lectures` call: the AIMessage asks for the
+2. **Tools and vector RAG.** On *Tools & RAG*, pick a `search_lectures` call: the AIMessage asks for the
    tool, the ToolNode runs it, and the ToolMessage returns the retrieved chunks. Then open the playground, run a
    preset query, and point out the embedding size and the cosine scores.
-3. **Message types.** On *Messages & tool calls*, pick an agent and scroll through its System, Human, AI and Tool
+3. **Message types.** On *Messages*, pick an agent and scroll through its System, Human, AI and Tool
    messages. Each tool result is linked to its call by `tool_call_id`.
 4. **State and checkpoints.** On *State & checkpoints*, pick a checkpoint; the fields that changed are
    highlighted. Send one of the suggested feedback messages from the left panel: turn 2 runs on the same
    `thread_id`, goes `load_context → interpret_feedback`, and keeps the earlier plan and drafts.
 5. **Structured output.** On *Structured output*, step through IntakeResult, ExamPlan, ProblemDraft,
    ReviewReport and FeedbackPlan, and open the JSON Schema of one of them.
-6. **Conditional routing.** On *Conditional routing*, show the router calls and the branch each one took. Then
+6. **Conditional routing.** On *Routing*, show the router calls and the branch each one took. Then
    run the *off-topic*, *unknown unit* and *no sources* scenarios; answer the clarifying question with the
    suggested reply. The coverage table at the top gains a row per run and ticks the paths each one took.
-7. **Result.** Finish on *Exam draft*.
+7. **Result.** Finish on *The exam*.
 
 A full generation makes about 20 to 35 model calls, and `LLM_MAX_RPM` spaces them out (8 per minute by default),
 so it takes about 2.5 to 4.5 minutes (see `docs/evaluation.md`); a feedback turn is shorter.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { STATUS_COLORS } from "../meta";
-import { specChips, type Req } from "../request";
+import type { Req } from "../request";
 import type { Info, Run, RunSummary, Scenario } from "../types";
 import { Mono } from "./common";
 
@@ -24,14 +24,10 @@ function CourseCard({ info, busy, onIngest }: { info: Info | null; busy: boolean
     <div className="card course">
       {c ? (
         <>
-          <div className="course-code">{c.courseCode}</div>
-          <div className="course-title">{c.courseTitle}</div>
-          <div className="course-stats">
-            <span><b>{c.documentCount}</b> lectures</span>
-            <span><b>{c.lectureChunkCount}</b> chunks</span>
-            <span><b>{c.bankQuestionCount + c.pastExamQuestionCount}</b> questions</span>
+          <div className="course-title"><span className="course-code">{c.courseCode}</span> {c.courseTitle}</div>
+          <div className="muted small">
+            {c.documentCount} lectures · {c.bankQuestionCount + c.pastExamQuestionCount} bank and past-exam questions, indexed for vector search
           </div>
-          <div className="muted small">Index {info.indexStatus} · <Mono>{info.embeddings}</Mono></div>
         </>
       ) : (
         <>
@@ -45,33 +41,16 @@ function CourseCard({ info, busy, onIngest }: { info: Info | null; busy: boolean
   );
 }
 
-function ScenarioCard({ scenario, disabled, onCompose }: { scenario: Scenario; disabled: boolean; onCompose: () => void }) {
-  const [open, setOpen] = useState(false);
+function ScenarioItem({ scenario, disabled, onCompose }: { scenario: Scenario; disabled: boolean; onCompose: () => void }) {
   const request = scenario.request as Req;
-  const units: string[] = request.units ?? [];
   return (
-    <div className="card scenario">
-      <div className="scenario-title">{scenario.title}</div>
-      <blockquote className="scenario-prompt"><span>“{String(request.instructions ?? "")}”</span></blockquote>
-      <div className="scenario-spec">
-        {[...specChips(request), ...units].join(" · ")}
-      </div>
-      <div className="tags">
-        {scenario.shows.map((s) => <span key={s} className="tag">{s}</span>)}
-        {!scenario.llm && <span className="tag free">no LLM call</span>}
-      </div>
-      {open && (
-        <>
-          <p className="small">{scenario.summary}</p>
-          <div className="scenario-path">{scenario.path}</div>
-          <div className="muted small"><Mono>{scenario.file}</Mono></div>
-        </>
-      )}
-      <div className="scenario-actions">
-        <button className="link" onClick={() => setOpen(!open)}>{open ? "Less" : "What it shows"}</button>
-        <button className="primary" onClick={onCompose} disabled={disabled}>Open request ▸</button>
-      </div>
-    </div>
+    <button className="scenario-item" onClick={onCompose} disabled={disabled}>
+      <span className="scenario-title">
+        {scenario.title}
+        {!scenario.llm && <span className="tag free">no model call</span>}
+      </span>
+      <span className="scenario-prompt">“{String(request.instructions ?? "")}”</span>
+    </button>
   );
 }
 
@@ -115,6 +94,7 @@ export function Sidebar({ info, scenarios, runs, run, busy, onCompose, onOpen, o
   const running = run?.generation.status === "Running";
   const canFeedback = run && !run.recorded && ["Completed", "NeedsClarification"].includes(run.generation.status);
   const scenario = scenarios.find((s) => s.id === run?.scenarioId);
+  const [showAll, setShowAll] = useState(false);
   return (
     <aside className="sidebar">
       <CourseCard info={info} busy={busy} onIngest={onIngest} />
@@ -124,18 +104,20 @@ export function Sidebar({ info, scenarios, runs, run, busy, onCompose, onOpen, o
       {run && !run.recorded && run.generation.status === "Failed" && (run.resumeFrom?.length ?? 0) > 0 && (
         <ResumeBox run={run} busy={busy} onResume={onResume} />
       )}
-      <h4>Ready exam requests</h4>
-      {scenarios.map((s) => (
-        <ScenarioCard key={s.id} scenario={s} disabled={busy || running || !info?.course || (s.llm && !info?.llmReady)}
-          onCompose={() => onCompose(s)} />
-      ))}
+      <h4>Example exam requests</h4>
+      <div className="scenario-list">
+        {scenarios.map((s) => (
+          <ScenarioItem key={s.id} scenario={s} disabled={busy || running || !info?.course || (s.llm && !info?.llmReady)}
+            onCompose={() => onCompose(s)} />
+        ))}
+      </div>
       <button className="chip-button block compose-own" disabled={busy || running || !info?.course} onClick={() => onCompose(null)}>
-        ✎ Write your own exam request
+        ✎ Write your own request
       </button>
-      <h4>Runs</h4>
+      <h4>Previous runs</h4>
       <div className="runs">
         {runs.length === 0 && <div className="muted small">No runs yet.</div>}
-        {runs.map((r) => (
+        {runs.slice(0, showAll ? runs.length : 5).map((r) => (
           <button key={r.generationId} className={`run-item ${r.generationId === run?.generationId ? "selected" : ""}`}
             onClick={() => onOpen(r.generationId)}>
             <span className="run-status" style={{ background: STATUS_COLORS[r.status] }} />
@@ -143,6 +125,9 @@ export function Sidebar({ info, scenarios, runs, run, busy, onCompose, onOpen, o
             <span className="muted small">{r.recorded ? "saved" : `turn ${r.turn}`}</span>
           </button>
         ))}
+        {runs.length > 5 && (
+          <button className="link" onClick={() => setShowAll(!showAll)}>{showAll ? "Show fewer" : `Show all ${runs.length}`}</button>
+        )}
       </div>
     </aside>
   );

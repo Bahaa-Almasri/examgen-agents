@@ -75,7 +75,7 @@ SCENARIOS: tuple[Scenario, ...] = (
     ),
     Scenario(
         id="precheck",
-        title="No sources selected: blocked before any LLM call",
+        title="No sources: stopped by a pre-check",
         file="no_sources_precheck.json",
         path="load_context → finish_clarify",
         summary="Every source is switched off. A deterministic pre-check in load_context ends the turn "

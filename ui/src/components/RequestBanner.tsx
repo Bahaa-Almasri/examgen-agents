@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { describeStep } from "../derive";
 import { AGENTS, STATUS_COLORS } from "../meta";
-import { sourcesText, specChips, type Req } from "../request";
+import { sourcesOf, specChips, type Req } from "../request";
 import type { Info, Run, RunEvent, StepEvent, TurnEvent } from "../types";
 import { AgentChip } from "./common";
 
@@ -26,7 +26,7 @@ function Outcome({ run }: { run: Run }) {
         {pill}
         <span>
           Draft v{g.draftVersion}: <b>{g.draft.examTitle}</b>, {problems} problem{problems > 1 ? "s" : ""}, {questions} questions
-          {g.report ? <>, quality score <b>{g.report.overallScore}</b>{g.report.approved ? " (approved)" : ""}</> : null}. See the Exam draft tab.
+          {g.report ? <>, quality score <b>{g.report.overallScore}</b>{g.report.approved ? " (approved)" : ""}</> : null}. See The exam tab.
         </span>
       </div>
     );
@@ -52,7 +52,7 @@ function Outcome({ run }: { run: Run }) {
 }
 
 export function RequestBanner({ run, info, events, current, ended, replaying, onEdit }: Props) {
-  const [compact, setCompact] = useState(false);
+  const [full, setFull] = useState(false);
   const turns = events.filter((e): e is TurnEvent => e.kind === "turn");
   const first = turns.find((t) => t.input.type === "request");
   if (!first || first.input.type !== "request") return null;
@@ -66,7 +66,7 @@ export function RequestBanner({ run, info, events, current, ended, replaying, on
     : current && lastStep && current.seq !== lastStep.seq ? "Selected step" : "Last step";
 
   return (
-    <div className={`request-banner ${compact ? "compact" : ""}`}>
+    <div className="request-banner">
       <div className="rb-main">
         <div className="rb-label">
           Instructor's request
@@ -74,25 +74,24 @@ export function RequestBanner({ run, info, events, current, ended, replaying, on
           {!run.recorded && !running && (
             <button className="link" onClick={() => onEdit(request)}>Edit and run again</button>
           )}
-          <button className="link" onClick={() => setCompact(!compact)}>{compact ? "Show all" : "Collapse"}</button>
         </div>
-        <blockquote className="rb-prompt">
+        <blockquote className={`rb-prompt ${full ? "" : "clamped"}`} onClick={() => setFull(!full)} title={full ? "" : "Click to read it all"}>
           {request.instructions ? `“${request.instructions}”` : <span className="muted">No free-text instructions.</span>}
         </blockquote>
-        {!compact && (
+        <div className="rb-spec">
+          {specChips(request).join(" · ")}
+          {" · "}
+          {units.length === 0 ? "units chosen by the planner" : units.map((u, i) => {
+            const unknown = courseUnits.length > 0 && !courseUnits.includes(u);
+            return <span key={u}>{i ? ", " : ""}<span className={unknown ? "unknown-unit" : ""}>{unknown ? "⚠ " : ""}{u}</span></span>;
+          })}
+          {(() => {
+            const s = sourcesOf(request);
+            return !s.useLectures && !s.useBanks && !s.usePastExams ? <span className="unknown-unit"> · no course material</span> : null;
+          })()}
+        </div>
+        {(
           <>
-            <div className="rb-chips">
-              {specChips(request).map((c) => <span key={c} className="spec">{c}</span>)}
-              {units.length === 0 && <span className="spec unit">units: planner chooses</span>}
-              {units.map((u) => (
-                <span key={u} className={`spec ${courseUnits.length && !courseUnits.includes(u) ? "unknown" : "unit"}`}
-                  title={courseUnits.length && !courseUnits.includes(u) ? "Not a unit of this course" : undefined}>
-                  {courseUnits.length && !courseUnits.includes(u) ? "⚠ " : ""}{u}
-                </span>
-              ))}
-              <span className="spec src">sources: {sourcesText(request)}</span>
-              {request.reuseMode === "AllowBankReuse" && <span className="spec src">may reuse bank questions</span>}
-            </div>
             {later.map((t) => (
               <div key={t.seq} className="rb-turn">
                 {t.input.type === "feedback" ? (

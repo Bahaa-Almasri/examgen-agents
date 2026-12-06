@@ -1,0 +1,12 @@
+{
+  "courseId": "db101",
+  "examTitle": "Querying Related Tables",
+  "examType": "Midterm",
+  "durationMinutes": 40,
+  "totalMarks": 20,
+  "problemCount": 3,
+  "questionMix": { "mcq": 2, "freeForm": 3 },
+  "difficultyMix": { "easy": 0.2, "medium": 0.6, "hard": 0.2 },
+  "units": ["SQL Basics", "SQL Joins & Aggregation"],
+  "instructions": "Use a fictional ferry timetable and include a case where a route has no reservations."
+}

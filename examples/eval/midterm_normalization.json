@@ -1,0 +1,13 @@
+{
+  "courseId": "db101",
+  "examTitle": "Keys and Normalization",
+  "examType": "Midterm",
+  "durationMinutes": 35,
+  "totalMarks": 18,
+  "problemCount": 2,
+  "questionMix": { "mcq": 2, "freeForm": 2 },
+  "difficultyMix": { "easy": 0.25, "medium": 0.5, "hard": 0.25 },
+  "units": ["Relational Model & Keys", "Normalization"],
+  "allowMultipleCorrect": true,
+  "instructions": "Use fictional tool-lending records to assess attribute closure and lossless decomposition."
+}

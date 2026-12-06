@@ -123,6 +123,64 @@ def _demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def _evaluate(args: argparse.Namespace) -> int:
+    from datetime import date
+
+    from pydantic import TypeAdapter, ValidationError
+
+    from examgen.config import get_settings
+    from examgen.contract import ExternalId
+    from examgen.evaluation.novelty import load_pairs
+    from examgen.evaluation.report import ReportContext
+    from examgen.evaluation.retrieval import load_gold
+    from examgen.evaluation.run import REPORT_PATH, evaluate, load_eval_requests
+    from examgen.ingest.folder import ingest_course_folder, sample_course_dir
+    from examgen.ingest.service import ChromaKnowledgeBase
+    from examgen.llm import embeddings_id
+    from examgen.ports import KnowledgeBaseError
+    from examgen.runtime.runner import GenerationRunner
+
+    try:
+        course_id = TypeAdapter(ExternalId).validate_python(args.course)
+    except ValidationError:
+        print("Invalid course id.", file=sys.stderr)
+        return 1
+
+    settings = get_settings()
+    if not settings.llm_model:
+        print("Set LLM_MODEL in .env to run the evaluation.", file=sys.stderr)
+        return 1
+    if settings.llm_provider == "google_genai" or settings.embeddings_provider == "google":
+        if settings.google_api_key is None or not settings.google_api_key.get_secret_value():
+            print("Set GOOGLE_API_KEY in .env to run the evaluation.", file=sys.stderr)
+            return 1
+
+    try:
+        folder = sample_course_dir(course_id)
+        requests = [(name, request) for name, request in load_eval_requests() if request.course_id == course_id]
+        gold = load_gold(folder / "retrieval_gold.json")
+        pairs = load_pairs(folder / "novelty_pairs.json")
+        kb = ChromaKnowledgeBase(settings)
+        if kb.get_course(course_id) is None:
+            ingest_course_folder(kb, course_id, folder)
+        context = ReportContext(
+            course_id=course_id, llm_model=settings.llm_model, embeddings=embeddings_id(settings),
+            generated_on=date.today(), novelty_similar=settings.novelty_similar,
+            novelty_too_similar=settings.novelty_too_similar,
+        )
+        runner = GenerationRunner(settings, kb)
+        try:
+            evaluate(runner=runner, kb=kb, context=context, requests=requests, gold=gold, pairs=pairs,
+                     out_path=REPORT_PATH)
+        finally:
+            runner.shutdown()
+    except (KnowledgeBaseError, OSError, ValueError) as exc:
+        print(f"Evaluation failed: {exc}", file=sys.stderr)
+        return 1
+    print(f"Wrote the evaluation report to {REPORT_PATH}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m examgen",
@@ -158,7 +216,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("eval", help="run the evaluation suite and write docs/evaluation.md")
     p.add_argument("--course", default=DEFAULT_SAMPLE_COURSE, help="course id (default: %(default)s)")
-    p.set_defaults(func=_not_ready("eval", 9))
+    p.set_defaults(func=_evaluate)
 
     p = sub.add_parser("export-schema", help="write the HTTP contract's JSON Schema to contract/schema/")
     p.add_argument("--out", default=None, help="output folder (default: contract/schema/)")

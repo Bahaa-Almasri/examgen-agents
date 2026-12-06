@@ -476,3 +476,7 @@ textarea.prompt { font-size: 16px; line-height: 1.5; resize: vertical; min-heigh
 .modal-foot .error, .modal-foot .warn-box { margin: 0; }
 button.plain { border: 1px solid var(--line-strong); background: white; border-radius: 8px; padding: 8px 16px; }
 button.primary.big { padding: 10px 22px; font-size: 15px; }
+
+.turn-pill.resume { background: #b45309; }
+.resume-box { border-color: #fca5a5; background: #fff7f7; }
+.resume-box .primary { width: 100%; margin-top: 4px; }

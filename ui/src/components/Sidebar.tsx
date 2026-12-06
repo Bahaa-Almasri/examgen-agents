@@ -13,6 +13,7 @@ interface Props {
   onCompose: (scenario: Scenario | null) => void;
   onOpen: (id: string) => void;
   onFeedback: (message: string) => void;
+  onResume: () => void;
   onIngest: () => void;
 }
 
@@ -95,7 +96,22 @@ function FeedbackBox({ run, suggestions, busy, onSend }: { run: Run; suggestions
   );
 }
 
-export function Sidebar({ info, scenarios, runs, run, busy, onCompose, onOpen, onFeedback, onIngest }: Props) {
+function ResumeBox({ run, busy, onResume }: { run: Run; busy: boolean; onResume: () => void }) {
+  const next = run.resumeFrom ?? [];
+  return (
+    <div className="card resume-box">
+      <div className="scenario-title">The run failed</div>
+      <p className="small">{run.generation.error ?? "The generation failed."}</p>
+      <p className="muted small">
+        LangGraph saved a checkpoint after every finished step. Resuming runs <Mono>{next.join(", ")}</Mono> again
+        and continues from there: the work already done is kept.
+      </p>
+      <button className="primary" disabled={busy} onClick={onResume}>Resume from the last checkpoint ▶</button>
+    </div>
+  );
+}
+
+export function Sidebar({ info, scenarios, runs, run, busy, onCompose, onOpen, onFeedback, onResume, onIngest }: Props) {
   const running = run?.generation.status === "Running";
   const canFeedback = run && !run.recorded && ["Completed", "NeedsClarification"].includes(run.generation.status);
   const scenario = scenarios.find((s) => s.id === run?.scenarioId);
@@ -104,6 +120,9 @@ export function Sidebar({ info, scenarios, runs, run, busy, onCompose, onOpen, o
       <CourseCard info={info} busy={busy} onIngest={onIngest} />
       {canFeedback && run && (
         <FeedbackBox run={run} suggestions={scenario?.feedback ?? []} busy={busy} onSend={onFeedback} />
+      )}
+      {run && !run.recorded && run.generation.status === "Failed" && (run.resumeFrom?.length ?? 0) > 0 && (
+        <ResumeBox run={run} busy={busy} onResume={onResume} />
       )}
       <h4>Ready exam requests</h4>
       {scenarios.map((s) => (

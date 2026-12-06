@@ -36,8 +36,12 @@ export function Timeline({ events, selected, onSelect }: Props) {
       {events.map((event) =>
         event.kind === "turn" ? (
           <div key={event.seq} className="turn-row">
-            <span className="turn-pill">Turn {event.turn}</span>
-            {event.input.type === "request" ? "new request" : <>feedback: “{event.input.message}”</>}
+            <span className={`turn-pill ${event.input.type === "resume" ? "resume" : ""}`}>
+              {event.input.type === "resume" ? "Resume" : `Turn ${event.turn}`}
+            </span>
+            {event.input.type === "request" ? "new request"
+              : event.input.type === "feedback" ? <>feedback: “{event.input.message}”</>
+              : <>from the last checkpoint → {event.input.next.join(", ")}</>}
           </div>
         ) : (
           <button

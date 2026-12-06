@@ -290,9 +290,34 @@ def create_ui_app(settings: Settings | None = None, *, kb: KnowledgeBase | None 
         events = run.since(after)
         if generation.status != GenerationStatus.Running:
             save(run, generation)
+        resume_from = list(runner.pending_steps(generation_id)) if generation.status == GenerationStatus.Failed else []
         return {"generationId": generation_id, "title": run.title, "scenarioId": run.scenario_id,
                 "createdAt": run.created_at, "generation": generation.to_json_dict(), "events": events,
-                "paths": path_tags(run.since()), "recorded": False}
+                "paths": path_tags(run.since()), "recorded": False, "resumeFrom": resume_from}
+
+    @api.post("/runs/{generation_id}/resume")
+    def resume_run(generation_id: str) -> Any:
+        run = live_run(generation_id) if is_valid_generation_id(generation_id) else None
+        if run is None:
+            return _error(404, "Resuming needs a run from this session (opened recordings are read-only).")
+        try:
+            current = runner.get(generation_id)
+            pending = list(runner.pending_steps(generation_id))
+        except GenerationNotFound:
+            return _error(404, "The run is no longer in memory.")
+        if current.status != GenerationStatus.Failed or not pending:
+            return _error(409, "Only a failed run with a step left to run can be resumed.")
+        turn = run.add({"kind": "turn", "turn": current.turn,
+                        "input": {"type": "resume", "error": current.error, "next": pending}})
+        try:
+            runner.resume(generation_id, on_step=run.on_step)
+        except GenerationConflict as exc:
+            run.discard(turn)
+            return _error(409, str(exc))
+        except GenerationBusy as exc:
+            run.discard(turn)
+            return _error(429, str(exc))
+        return {"generationId": generation_id}
 
     @api.post("/runs/{generation_id}/feedback")
     def send_feedback(generation_id: str, body: FeedbackBody) -> Any:

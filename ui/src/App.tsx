@@ -205,6 +205,24 @@ export default function App() {
     }
   };
 
+  const resumeRun = async () => {
+    if (!run) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api.resume(run.generationId);
+      const data = await api.run(run.generationId, lastSeq(run.events));
+      setRun((prev) => (prev ? merge(prev, data) : data));
+      setCursor(null);
+      setFollow(true);
+      refreshRuns();
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const ingest = async () => {
     setBusy(true);
     try {
@@ -293,7 +311,7 @@ export default function App() {
 
       <div className="body">
         <Sidebar info={info} scenarios={scenarios} runs={runs} run={run} busy={busy} onCompose={(s) => compose(s)}
-          onOpen={openRun} onFeedback={sendFeedback} onIngest={ingest} />
+          onOpen={openRun} onFeedback={sendFeedback} onResume={resumeRun} onIngest={ingest} />
 
         <main className="main">
           <nav className="tabs">

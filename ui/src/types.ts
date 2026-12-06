@@ -103,7 +103,10 @@ export interface TurnEvent {
   seq: number;
   at: number;
   turn: number;
-  input: { type: "request"; request: Record<string, unknown> } | { type: "feedback"; message: string };
+  input:
+    | { type: "request"; request: Record<string, unknown> }
+    | { type: "feedback"; message: string }
+    | { type: "resume"; error: string | null; next: string[] };
 }
 
 export type RunEvent = StepEvent | TurnEvent;
@@ -203,6 +206,7 @@ export interface Run {
   events: RunEvent[];
   paths: string[];
   recorded: boolean;
+  resumeFrom?: string[];
 }
 
 export interface RunSummary {

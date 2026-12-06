@@ -72,3 +72,6 @@ so it takes about 2.5 to 4.5 minutes (see `docs/evaluation.md`); a feedback turn
 The off-topic and unknown-unit scenarios make one call, and the no-sources scenario makes none. Every finished
 turn is saved and listed under Runs: reopen it and use the replay bar (← and →, space to play) to narrate
 without calling the model again. Keys 1 to 7 switch tabs.
+
+If a run fails part-way, press **Resume from the last checkpoint** on the left: it continues from the step
+that failed instead of starting over, which is also a good moment to point out checkpointing.

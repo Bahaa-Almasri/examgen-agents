@@ -40,7 +40,13 @@ function Outcome({ run }: { run: Run }) {
   if (g.status === "Failed") {
     const error = g.error as unknown;
     const text = typeof error === "string" ? error : (error as { message?: string } | null)?.message;
-    return <div className="rb-outcome">{pill}<span>{text ?? "The run failed."}</span></div>;
+    const resumable = !run.recorded && (run.resumeFrom?.length ?? 0) > 0;
+    return (
+      <div className="rb-outcome">
+        {pill}
+        <span>{text ?? "The run failed."}{resumable ? " The work done so far is checkpointed: resume it from the left panel." : ""}</span>
+      </div>
+    );
   }
   return null;
 }
@@ -53,7 +59,7 @@ export function RequestBanner({ run, info, events, current, ended, replaying, on
   const request = first.input.request as Req;
   const courseUnits = info?.course?.units ?? [];
   const units: string[] = request.units ?? [];
-  const feedback = turns.filter((t) => t.input.type === "feedback");
+  const later = turns.filter((t) => t.input.type !== "request");
   const running = run.generation.status === "Running";
   const lastStep = [...events].reverse().find((e): e is StepEvent => e.kind === "step");
   const sideLabel = running ? "Happening now" : replaying ? "Replay: this step"
@@ -87,10 +93,14 @@ export function RequestBanner({ run, info, events, current, ended, replaying, on
               <span className="spec src">sources: {sourcesText(request)}</span>
               {request.reuseMode === "AllowBankReuse" && <span className="spec src">may reuse bank questions</span>}
             </div>
-            {feedback.map((t) => (
+            {later.map((t) => (
               <div key={t.seq} className="rb-turn">
-                <span className="turn-pill">Turn {t.turn}</span>
-                instructor {t.input.type === "feedback" ? <>feedback: <b>“{t.input.message}”</b></> : null}
+                {t.input.type === "feedback" ? (
+                  <><span className="turn-pill">Turn {t.turn}</span> instructor feedback: <b>“{t.input.message}”</b></>
+                ) : t.input.type === "resume" ? (
+                  <><span className="turn-pill resume">Resume</span> after a failure ({t.input.error ?? "error"}), the run
+                    continued from its last checkpoint at <code className="mono">{t.input.next.join(", ")}</code></>
+                ) : null}
               </div>
             ))}
             {ended && <Outcome run={run} />}

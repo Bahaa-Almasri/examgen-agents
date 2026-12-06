@@ -98,7 +98,8 @@ export function walkedEdges(events: RunEvent[]): Map<string, number> {
   let previous: string | null = null;
   for (const event of events) {
     if (event.kind === "turn") {
-      previous = "__start__";
+      // a resumed turn continues from the step that failed, so its first edge starts where the run stopped
+      if (event.input.type !== "resume") previous = "__start__";
       continue;
     }
     if (previous) bump(`${previous}>${event.node}`);

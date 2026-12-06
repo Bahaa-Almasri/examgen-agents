@@ -7,6 +7,8 @@ generation (status, progress, usage, the per-agent message trace) and turns it i
 Safety: at most ``MAX_CONCURRENT_GENERATIONS`` turns run at once (more raise ``GenerationBusy``, which the
 API answers with 429 + Retry-After); a turn that runs past the timeout stops at the next step; any error
 ends the turn as ``Failed`` with a message that is safe to show, and the details go to the server log.
+A Failed turn can be resumed (``resume``): the graph continues from the thread's last checkpoint, so only
+the step that failed and the ones after it run again.
 """
 
 from __future__ import annotations
@@ -195,6 +197,22 @@ class GenerationRunner:
         self._submit(record, {"pending_feedback": message}, on_step)
         return self.get(generation_id)
 
+    def resume(self, generation_id: str, on_step: StepCallback | None = None) -> Generation:
+        """Continue a Failed turn from its last checkpoint, in the background.
+
+        A checkpoint is saved after every finished step, so only the step that failed and the ones after it
+        run again; the plan and the drafts already written are kept. Raises GenerationConflict when the
+        generation is not Failed or has no step left to run.
+        """
+        record = self._begin_resume(generation_id)
+        self._submit(record, None, on_step, resume=True)
+        return self.get(generation_id)
+
+    def pending_steps(self, generation_id: str) -> tuple[str, ...]:
+        """The steps the thread's last checkpoint would run next (empty once a turn has ended)."""
+        self._record(generation_id)
+        return tuple(self.graph.get_state(run_config(generation_id)).next)
+
     def run_sync(self, request: GenerationRequest, on_step: StepCallback | None = None) -> Generation:
         """Run a whole generation in this thread (CLI). ``on_step`` sees every graph step."""
         record = self._new_record(request)
@@ -279,14 +297,31 @@ class GenerationRunner:
             record.updated_at = utc_now()
             return record
 
+    def _begin_resume(self, generation_id: str) -> _Record:
+        with self._lock:
+            record = self._record(generation_id)
+            if record.status != GenerationStatus.Failed:
+                raise GenerationConflict(
+                    f"Only a Failed generation can be resumed (it is {record.status.value}).")
+            pending = self.pending_steps(generation_id)
+            if not pending:
+                raise GenerationConflict("The failed turn has no step left to run.")
+            self._acquire()
+            record.status = GenerationStatus.Running
+            record.error = None
+            record.progress.current_step = pending[0]
+            record.updated_at = utc_now()
+            return record
+
     def _acquire(self) -> None:
         if not self._slots.acquire(blocking=False):
             raise GenerationBusy()
 
-    def _submit(self, record: _Record, payload: dict[str, Any], on_step: StepCallback | None = None) -> None:
+    def _submit(self, record: _Record, payload: dict[str, Any] | None, on_step: StepCallback | None = None,
+                *, resume: bool = False) -> None:
         def job() -> None:
             try:
-                self._execute(record, payload, on_step)
+                self._execute(record, payload, on_step, resume=resume)
             finally:
                 self._slots.release()
 
@@ -300,14 +335,17 @@ class GenerationRunner:
     # execution
     # ----------------------------------------------------------------------------------------------
 
-    def _execute(self, record: _Record, payload: dict[str, Any], on_step: StepCallback | None) -> None:
+    def _execute(self, record: _Record, payload: dict[str, Any] | None, on_step: StepCallback | None, *,
+                 resume: bool = False) -> None:
+        """Run one turn. ``payload`` None with ``resume`` continues the thread from its last checkpoint."""
         gid = record.generation_id
         config = run_config(gid, record.request, self.settings.max_revision_rounds)
         started = self.clock()
         deadline = started + self.timeout_seconds
-        with self._lock:
-            record.trace = {}
-            record.trace_turn = record.turn
+        if not resume:
+            with self._lock:
+                record.trace = {}
+                record.trace_turn = record.turn
         try:
             # durability="sync": each step's checkpoint is saved before the next step starts, so the state
             # read after an update (progress, the printer's checkpoint line) is the state after that step

@@ -25,6 +25,7 @@ export const api = {
   start: (body: { scenarioId?: string | null; request?: unknown; title?: string }) =>
     post<{ generationId: string }>("/runs", body),
   feedback: (id: string, message: string) => post<{ generationId: string }>(`/runs/${id}/feedback`, { message }),
+  resume: (id: string) => post<{ generationId: string }>(`/runs/${id}/resume`, {}),
   ingestSample: () => post<{ documents: number; questionSets: number }>("/ingest-sample", {}),
   search: (q: string, target: "lectures" | "questions", k: number, unit: string) =>
     call<SearchResult>(

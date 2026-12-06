@@ -119,6 +119,8 @@ with suggested messages. Each tab covers one part of the system:
 The replay bar steps through a finished run (← and →, space to play), and keys 1 to 7 switch tabs.
 `?compose=quiz` (or `midterm`, `clarify`, `reject`, `precheck`) opens a ready request when the page loads. Finished
 turns are saved to `out/ui-runs/` and listed under Runs, so they can be reopened without calling the model.
+If a run fails part-way (for example when the model's connection keeps dropping after the retries), the left
+panel offers to resume it from its last checkpoint: only the step that failed and the ones after it run again.
 
 ## How it works
 

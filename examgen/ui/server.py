@@ -7,6 +7,8 @@ be opened again later. Local demos only: there is no authentication, so keep it 
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import logging
 import threading
@@ -21,10 +23,14 @@ from pydantic import BaseModel, Field, ValidationError
 
 from examgen.config import PROJECT_ROOT, Settings, get_settings
 from examgen.contract import (
+    ALLOWED_DOCUMENT_SUFFIXES,
+    DocumentKind,
+    DocumentUploadForm,
     FeedbackRequest,
     Generation,
     GenerationRequest,
     GenerationStatus,
+    QuestionSetUpsertRequest,
     is_valid_generation_id,
     utc_now,
 )
@@ -87,6 +93,23 @@ class RunLog:
     def since(self, after: int = 0) -> list[dict[str, Any]]:
         with self._lock:
             return self._events[max(0, after):]
+
+
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+CHUNK_SIZE, CHUNK_OVERLAP = 1000, 150          # as in the knowledge base's text splitter
+
+
+class DocumentBody(BaseModel):
+    external_id: str = Field(alias="externalId", max_length=100)
+    title: str = Field(max_length=200)
+    unit: str | None = Field(default=None, max_length=100)
+    filename: str = Field(max_length=200)
+    data_base64: str = Field(alias="dataBase64")
+
+
+class QuestionSetBody(BaseModel):
+    external_id: str = Field(alias="externalId", max_length=100)
+    body: dict[str, Any]
 
 
 class StartBody(BaseModel):
@@ -389,6 +412,87 @@ def create_ui_app(settings: Settings | None = None, *, kb: KnowledgeBase | None 
         return {"query": query, "target": target, "embeddings": embeddings_id(settings), "dimensions": len(vector),
                 "vectorPreview": [round(v, 4) for v in vector[:10]],
                 "ms": round((time.perf_counter() - started) * 1000), "hits": hits}
+
+    # ---- course material ------------------------------------------------------------------------
+
+    dimensions: list[int] = []
+
+    def embedding_size() -> int | None:
+        if not dimensions:
+            try:
+                dimensions.append(len(kb.embed_texts(["dimension probe"])[0]))
+            except Exception:  # noqa: BLE001 - informational only
+                return None
+        return dimensions[0]
+
+    @api.get("/material")
+    def material() -> Any:
+        summary = kb.course_summary(course_id)
+        if summary is None:
+            return {"indexed": False}
+        return {
+            "indexed": True,
+            "course": summary.to_json_dict(),
+            "documents": [d.to_json_dict() for d in kb.list_documents(course_id)],
+            "questionSets": [q.to_json_dict() for q in kb.list_question_sets(course_id)],
+            "store": {"vectorDatabase": "Chroma (persistent, cosine distance)", "collections": ["lectures", "questions"],
+                      "embeddings": embeddings_id(settings), "dimensions": embedding_size(),
+                      "chunkSize": CHUNK_SIZE, "chunkOverlap": CHUNK_OVERLAP,
+                      "fileTypes": list(ALLOWED_DOCUMENT_SUFFIXES)},
+        }
+
+    @api.get("/material/documents/{external_id}")
+    def document_chunks(external_id: str) -> Any:
+        reader = getattr(kb, "document_chunks", None)
+        if reader is None:
+            return {"externalId": external_id, "chunks": [], "note": "This knowledge base cannot list chunks."}
+        try:
+            return {"externalId": external_id, "chunks": reader(course_id, external_id)}
+        except KnowledgeBaseError as exc:
+            return _error(409, str(exc))
+
+    @api.get("/material/question-sets/{external_id}")
+    def question_set(external_id: str) -> Any:
+        questions = [{"externalId": q.question.external_id, "type": q.question.question_type.value,
+                      "unit": q.question.unit, "difficulty": getattr(q.question.difficulty, "value", q.question.difficulty),
+                      "text": source_question_text(q.question)}
+                     for q in kb.list_questions(course_id) if q.set_id == external_id]
+        return {"externalId": external_id, "questions": questions}
+
+    @api.post("/material/documents")
+    def upload_document(body: DocumentBody) -> Any:
+        if not body.filename.lower().endswith(ALLOWED_DOCUMENT_SUFFIXES):
+            return _error(400, f"Upload one of: {', '.join(ALLOWED_DOCUMENT_SUFFIXES)}.")
+        try:
+            data = base64.b64decode(body.data_base64, validate=True)
+        except (binascii.Error, ValueError):
+            return _error(400, "The file could not be read.")
+        if not data or len(data) > MAX_UPLOAD_BYTES:
+            return _error(400, "The file must be between 1 byte and 10 MB.")
+        try:
+            form = DocumentUploadForm.model_validate({"externalId": body.external_id, "kind": DocumentKind.Lecture,
+                                                      "title": body.title, "unit": body.unit})
+        except ValidationError as exc:
+            return _error(400, "The details are not valid: " + _validation_message(exc))
+        started = time.perf_counter()
+        try:
+            document = kb.add_document(course_id, form, body.filename, data)
+        except KnowledgeBaseError as exc:
+            return _error(409, str(exc))
+        return {"document": document.to_json_dict(), "ms": round((time.perf_counter() - started) * 1000)}
+
+    @api.post("/material/question-sets")
+    def import_question_set(body: QuestionSetBody) -> Any:
+        try:
+            request = QuestionSetUpsertRequest.model_validate(body.body)
+        except ValidationError as exc:
+            return _error(400, "The question set is not valid: " + _validation_message(exc))
+        started = time.perf_counter()
+        try:
+            summary = kb.put_question_set(course_id, body.external_id, request)
+        except (KnowledgeBaseError, ValueError) as exc:
+            return _error(409, str(exc))
+        return {"questionSet": summary.to_json_dict(), "ms": round((time.perf_counter() - started) * 1000)}
 
     # ---- app ------------------------------------------------------------------------------------
 

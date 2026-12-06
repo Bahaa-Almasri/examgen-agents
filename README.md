@@ -109,6 +109,7 @@ with suggested messages. Each tab covers one part of the system:
 | Tab | What it shows |
 |---|---|
 | Agents at work | The compiled graph with one lane per agent, the path walked so far, a step timeline and the selected step's detail |
+| Course material | Every indexed lecture with its chunks, every question bank and past exam with its questions, the vector store settings, and uploads of new lectures or question sets (embedded and searchable at once; examples in `examples/material/`) |
 | Tools & RAG | Every tool call (chosen by a model or made by code) with its arguments and result, and a search box over the same Chroma index |
 | Messages | Each agent's history: System, Human, AI (with tool calls) and Tool messages, linked by `tool_call_id` |
 | State & checkpoints | The thread's checkpoint history and the state at each checkpoint, with changed fields highlighted |
@@ -116,7 +117,7 @@ with suggested messages. Each tab covers one part of the system:
 | Routing | Each router call with the state it read and the branch it took, and the paths each run covered |
 | The exam | The assembled draft with its answer key and quality report |
 
-The replay bar steps through a finished run (← and →, space to play), and keys 1 to 7 switch tabs.
+The replay bar steps through a finished run (← and →, space to play), and keys 1 to 8 switch tabs.
 `?compose=quiz` (or `midterm`, `clarify`, `reject`, `precheck`) opens a ready request when the page loads. Finished
 turns are saved to `out/ui-runs/` and listed under Runs, so they can be reopened without calling the model.
 If a run fails part-way (for example when the model's connection keeps dropping after the retries), the left

@@ -1,4 +1,7 @@
-import type { Checkpoint, Graph, Info, Run, RunSummary, Scenario, SchemaInfo, SearchResult } from "./types";
+import type {
+  Checkpoint, Graph, Info, Material, MaterialChunk, MaterialDocument, MaterialQuestion, MaterialSet, Run, RunSummary,
+  Scenario, SchemaInfo, SearchResult,
+} from "./types";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/ui-api${path}`, {
@@ -26,6 +29,13 @@ export const api = {
     post<{ generationId: string }>("/runs", body),
   feedback: (id: string, message: string) => post<{ generationId: string }>(`/runs/${id}/feedback`, { message }),
   resume: (id: string) => post<{ generationId: string }>(`/runs/${id}/resume`, {}),
+  material: () => call<Material>("/material"),
+  documentChunks: (id: string) => call<{ chunks: MaterialChunk[]; note?: string }>(`/material/documents/${encodeURIComponent(id)}`),
+  setQuestions: (id: string) => call<{ questions: MaterialQuestion[] }>(`/material/question-sets/${encodeURIComponent(id)}`),
+  uploadDocument: (body: { externalId: string; title: string; unit: string | null; filename: string; dataBase64: string }) =>
+    post<{ document: MaterialDocument; ms: number }>("/material/documents", body),
+  importSet: (externalId: string, body: unknown) =>
+    post<{ questionSet: MaterialSet; ms: number }>("/material/question-sets", { externalId, body }),
   ingestSample: () => post<{ documents: number; questionSets: number }>("/ingest-sample", {}),
   search: (q: string, target: "lectures" | "questions", k: number, unit: string) =>
     call<SearchResult>(

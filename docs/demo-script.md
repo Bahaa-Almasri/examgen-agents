@@ -52,7 +52,9 @@ A flow that covers every part, in order:
    instructor asks for (read the instructions aloud), then press **Generate exam**. The banner keeps the request
    on screen and describes each step in plain words. The highlighted node moves across the agent lanes while the
    timeline fills in. Click a timeline row to show that step's agent, messages, routing decision and checkpoint.
-2. **Tools and vector RAG.** On *Tools & RAG*, pick a `search_lectures` call: the AIMessage asks for the
+2. **Tools and vector RAG.** On *Course material*, show what is indexed: the lectures split into chunks and
+   the question bank and past exams. Upload `examples/material/lec-07-recovery.md` (unit Transactions &
+   Concurrency) and search “write-ahead log” in the playground: the new lecture is now the top hit. On *Tools & RAG*, pick a `search_lectures` call: the AIMessage asks for the
    tool, the ToolNode runs it, and the ToolMessage returns the retrieved chunks. Then open the playground, run a
    preset query, and point out the embedding size and the cosine scores.
 3. **Message types.** On *Messages*, pick an agent and scroll through its System, Human, AI and Tool
@@ -71,7 +73,7 @@ A full generation makes about 20 to 35 model calls, and `LLM_MAX_RPM` spaces the
 so it takes about 2.5 to 4.5 minutes (see `docs/evaluation.md`); a feedback turn is shorter.
 The off-topic and unknown-unit scenarios make one call, and the no-sources scenario makes none. Every finished
 turn is saved and listed under Runs: reopen it and use the replay bar (← and →, space to play) to narrate
-without calling the model again. Keys 1 to 7 switch tabs.
+without calling the model again. Keys 1 to 8 switch tabs.
 
 If a run fails part-way, press **Resume from the last checkpoint** on the left: it continues from the step
 that failed instead of starting over, which is also a good moment to point out checkpointing.

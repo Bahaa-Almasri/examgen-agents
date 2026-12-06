@@ -1,0 +1,53 @@
+{
+  "kind": "Bank",
+  "title": "Recovery practice questions",
+  "questions": [
+    {
+      "externalId": "r-01",
+      "questionText": "Under the write-ahead rule, what must reach disk before a changed data page is written?",
+      "questionType": "Mcq",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Easy",
+      "options": [
+        {"optionText": "The log record describing the change", "isCorrect": true, "orderIndex": 0},
+        {"optionText": "The COMMIT record of every active transaction", "isCorrect": false, "orderIndex": 1},
+        {"optionText": "A new checkpoint record", "isCorrect": false, "orderIndex": 2},
+        {"optionText": "Nothing; pages and log records are independent", "isCorrect": false, "orderIndex": 3}
+      ]
+    },
+    {
+      "externalId": "r-02",
+      "questionText": "With a no-force buffer policy, recovery never needs to redo the changes of committed transactions.",
+      "questionType": "TrueFalse",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Medium",
+      "options": [
+        {"optionText": "True", "isCorrect": false, "orderIndex": 0},
+        {"optionText": "False", "isCorrect": true, "orderIndex": 1}
+      ]
+    },
+    {
+      "externalId": "r-03",
+      "questionText": "Which pass of crash recovery rolls back the changes of transactions that were active at the crash?",
+      "questionType": "Mcq",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Easy",
+      "options": [
+        {"optionText": "Analysis", "isCorrect": false, "orderIndex": 0},
+        {"optionText": "Redo", "isCorrect": false, "orderIndex": 1},
+        {"optionText": "Undo", "isCorrect": true, "orderIndex": 2},
+        {"optionText": "Checkpoint", "isCorrect": false, "orderIndex": 3}
+      ]
+    },
+    {
+      "externalId": "r-04",
+      "questionText": "The log after a crash reads: T1 update X, T2 update Y, T1 commit, T3 update Z, T3 commit, T2 update W. State which transactions are redone, which are undone, and why.",
+      "questionType": "FreeForm",
+      "unit": "Transactions & Concurrency",
+      "difficulty": "Medium",
+      "correctAnswer": "All logged changes are redone to repeat history. T1 and T3 committed, so their changes stay. T2 has no COMMIT record, so it is a loser: its updates of Y and W are undone in the undo pass.",
+      "answerFormat": "1 pt redo of all changes, 1 pt T1 and T3 kept, 1 pt T2 undone with reason",
+      "options": []
+    }
+  ]
+}

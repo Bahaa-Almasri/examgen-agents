@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { Empty, Mono, Stat } from "./components/common";
 import { ExamTab } from "./components/ExamTab";
+import { MaterialTab } from "./components/MaterialTab";
 import { MessagesTab } from "./components/MessagesTab";
 import { RequestBanner } from "./components/RequestBanner";
 import { RequestComposer } from "./components/RequestComposer";
@@ -16,10 +17,11 @@ import { AGENT_ORDER, AGENTS, STATUS_COLORS } from "./meta";
 import { blankRequest, type Req } from "./request";
 import type { ExamDraft, Graph, Info, QualityReport, Run, RunEvent, RunSummary, Scenario, SchemaInfo } from "./types";
 
-type Tab = "workflow" | "tools" | "messages" | "state" | "structured" | "routing" | "exam";
+type Tab = "workflow" | "material" | "tools" | "messages" | "state" | "structured" | "routing" | "exam";
 
 const TABS: { id: Tab; label: string; req?: string }[] = [
   { id: "workflow", label: "Agents at work", req: "1" },
+  { id: "material", label: "Course material", req: "2" },
   { id: "tools", label: "Tools & RAG", req: "2" },
   { id: "messages", label: "Messages", req: "3" },
   { id: "state", label: "State & checkpoints", req: "4" },
@@ -251,7 +253,7 @@ export default function App() {
     setPlaying(true);
   };
 
-  // keyboard: 1-7 switch tabs, ←/→ step through events, space plays the replay
+  // keyboard: 1-8 switch tabs, ←/→ step through events, space plays the replay
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (composer) return;
@@ -362,6 +364,7 @@ export default function App() {
             {run && tab === "workflow" && graph && (
               <WorkflowTab graph={graph} events={visible} steps={steps} current={current} onSelect={select} />
             )}
+            {tab === "material" && <MaterialTab info={info} onChanged={() => { api.info().then(setInfo).catch(() => undefined); }} />}
             {tab === "tools" && <ToolsTab steps={steps} info={info} />}
             {tab === "messages" && <MessagesTab steps={steps} />}
             {tab === "state" && (run ? <StateTab run={run} steps={steps} current={current} onSelect={select} /> : <Empty>Run a scenario first.</Empty>)}

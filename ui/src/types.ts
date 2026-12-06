@@ -294,3 +294,56 @@ export interface SearchResult {
   ms: number;
   hits: SearchHit[];
 }
+
+export interface MaterialDocument {
+  externalId: string;
+  kind: string;
+  title: string;
+  unit?: string | null;
+  pageCount: number;
+  chunkCount: number;
+  warnings: string[];
+  indexedAt: string;
+}
+
+export interface MaterialSet {
+  externalId: string;
+  kind: "Bank" | "PastExam";
+  title: string;
+  examType?: string | null;
+  heldOn?: string | null;
+  questionCount: number;
+  units: string[];
+  warnings: string[];
+  indexedAt: string;
+}
+
+export interface Material {
+  indexed: boolean;
+  documents?: MaterialDocument[];
+  questionSets?: MaterialSet[];
+  store?: {
+    vectorDatabase: string;
+    collections: string[];
+    embeddings: string;
+    dimensions: number | null;
+    chunkSize: number;
+    chunkOverlap: number;
+    fileTypes: string[];
+  };
+}
+
+export interface MaterialChunk {
+  chunkId: string;
+  index: number;
+  location: string | null;
+  text: string;
+}
+
+export interface MaterialQuestion {
+  externalId: string;
+  type: string;
+  unit: string | null;
+  difficulty: string | null;
+  text: string;
+}

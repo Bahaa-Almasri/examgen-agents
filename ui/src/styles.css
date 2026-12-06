@@ -515,3 +515,40 @@ button.primary.big { padding: 10px 22px; font-size: 15px; }
 .welcome-num { width: 24px; height: 24px; border-radius: 50%; color: white; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
 .welcome-steps { text-align: left; max-width: 640px; margin: 0 auto 24px; font-size: 15px; line-height: 1.7; color: #334155; }
 .scenario-item .tag { white-space: nowrap; }
+
+/* ---- course material ------------------------------------------------------------------ */
+
+.store-strip {
+  display: flex; flex-wrap: wrap; gap: 8px 22px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: #334155;
+}
+.material-layout { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 12px; align-items: start; }
+.material-layout > .pane { max-height: calc(100vh - 260px); }
+.add-button {
+  width: 100%; border: 1px dashed var(--accent); background: var(--accent-soft); color: var(--accent);
+  border-radius: 8px; padding: 10px; font-weight: 600;
+}
+.add-button.on { background: var(--accent); color: white; border-style: solid; }
+.material-item {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; background: none;
+  border: 1px solid transparent; border-radius: 8px; padding: 7px 9px;
+}
+.material-item:hover { background: #f8fafc; }
+.material-item.selected { background: var(--accent-soft); border-color: #c7d2fe; }
+.m-title { font-weight: 600; font-size: 13.5px; }
+.chunks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.chunk { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fcfdfe; }
+.chunk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.chunk-text { white-space: pre-wrap; font-size: 13px; line-height: 1.5; color: #1e293b; max-height: 150px; overflow: auto; }
+.add-material { display: flex; flex-direction: column; gap: 12px; max-width: 720px; }
+.add-material h2 { font-size: 19px; }
+.file-drop {
+  display: flex; align-items: center; justify-content: center; border: 2px dashed var(--line-strong); border-radius: 10px;
+  padding: 22px; background: #fbfdff; cursor: pointer; color: var(--muted); font-size: 14px;
+}
+.file-drop:hover { border-color: var(--accent); }
+.file-drop input { display: none; }
+.add-material .primary.big { align-self: flex-start; }
+select.select { border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 10px; background: white; }
+.ok-box { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 8px; padding: 8px 12px; }
+.pane-title .mono { text-transform: none; letter-spacing: 0; }

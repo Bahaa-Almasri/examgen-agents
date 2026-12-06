@@ -8,7 +8,7 @@ import threading
 import time
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from examgen.config import Settings
 from examgen.contract import (
@@ -176,6 +176,20 @@ class ChromaKnowledgeBase:
             raise CourseNotFound(course_id)
         return [Document.model_validate(record["documents"][key])
                 for key in sorted(record.get("documents", {}))]
+
+    def document_chunks(self, course_id: str, external_id: str) -> list[dict[str, Any]]:
+        """The indexed chunks of one document, in order (read-only; used by the demo console)."""
+        if self.get_course(course_id) is None:
+            return []
+        try:
+            found = self._collections()[0].get(where=self._where(course_id, document_id=external_id),
+                                               include=["documents", "metadatas"])
+        except Exception as exc:
+            raise KnowledgeBaseError("Could not read the lecture index.") from exc
+        rows = [{"chunkId": (meta or {}).get("chunk_id", ""), "index": (meta or {}).get("index", 0),
+                 "location": (meta or {}).get("location"), "text": text or ""}
+                for text, meta in zip(found.get("documents") or [], found.get("metadatas") or [])]
+        return sorted(rows, key=lambda row: row["index"])
 
     def delete_document(self, course_id: str, external_id: str) -> bool:
         with self._registry_lock:

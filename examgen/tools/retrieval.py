@@ -1,7 +1,7 @@
 """RAG tools over the course's vector index: ``search_lectures`` and ``search_question_bank``.
 
-Both tools are thin layers over ``ctx.kb`` (``ports.KnowledgeBase``), so they can be built and tested with
-the in-memory knowledge base in ``tests/fakes.py``.
+Both tools are thin layers over ``ctx.kb`` (``ports.KnowledgeBase``), so they work with any implementation
+of the protocol.
 """
 
 from __future__ import annotations

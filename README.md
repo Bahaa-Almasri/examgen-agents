@@ -32,14 +32,11 @@ checkpointed state instead of starting over.
 | CLI demo with the message printer, demo script (`docs/demo-script.md`) | done |
 | Evaluation metrics, report and CLI | done |
 
-The agent system is also tested end to end with scripted models and fake tools (`tests/test_graph.py`), so
-the offline suite needs no API key and no network.
-
 ## Prerequisites
 
 - Python 3.11 or 3.12
 - A free Google Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) (needed only for
-  generation; ingestion, retrieval and the unit tests run without one)
+  generation; ingestion and retrieval run without one)
 
 ## Setup
 
@@ -163,8 +160,7 @@ Feedback is accepted only when a generation is `Completed` or `NeedsClarificatio
 
 `examgen/contract.py` defines every request and response body (contract version `1.0`): camelCase property
 names, PascalCase enum values, and exact limits. `contract/schema/` holds the JSON Schema generated from it
-(`python -m examgen export-schema`; a test fails if the files are stale), and `contract/examples/` holds
-request and response fixtures that the tests validate.
+(`python -m examgen export-schema`), and `contract/examples/` holds request and response fixtures.
 
 Generated text is plain text only: no Markdown, HTML, LaTeX or `[[name:value]]` template placeholders. Marks
 are decimals with at most 2 places, and a draft's `gradeWeight`s always sum exactly to the requested
@@ -173,13 +169,6 @@ are decimals with at most 2 places, and a draft's `gradeWeight`s always sum exac
 Ingested questions whose text contains a template placeholder are treated as figure questions
 (`hasFigures`): they stay out of search results and bank reuse, still count for novelty checks, and are
 reported in the question set's `warnings`.
-
-## Tests
-
-```bash
-python -m pytest            # unit and end-to-end tests with scripted models, no API key needed
-python -m pytest -m live    # one generation + one feedback turn on Gemini (~5 min); drafts in .tmp/live/
-```
 
 ## Sample data
 
@@ -206,4 +195,4 @@ document text at INFO level, and error responses never include internal details.
 ## Attribution
 
 Built on LangGraph, LangChain (`langchain-core`, `langchain-google-genai`, `langchain-text-splitters`), Chroma,
-FastEmbed, FastAPI, Uvicorn, Pydantic, pypdf, python-docx, python-pptx, Rich and pytest. The language model is Google Gemini through its API.
+FastEmbed, FastAPI, Uvicorn, Pydantic, pypdf, python-docx, python-pptx and Rich. The language model is Google Gemini through its API.

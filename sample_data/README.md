@@ -58,8 +58,7 @@ db101/
 - **Retrieval gold set**: two paraphrased queries per lecture; none shares a run of six words with its
   lecture.
 
-All question text is plain text (no Markdown, HTML or LaTeX), and `tests/test_sample_data.py` checks the shape,
-coverage and marks of every file.
+All question text is plain text (no Markdown, HTML or LaTeX).
 
 ## Regenerating the PPTX and PDF
 
@@ -69,5 +68,4 @@ Edit the Markdown in `db101/sources/`, then run:
 python scripts/make_sample_files.py
 ```
 
-The output is deterministic. A test fails if the committed `lec-02.pptx` or `lec-06.pdf` no longer matches its
-source.
+The output is deterministic, so the committed `lec-02.pptx` and `lec-06.pdf` always match their sources.

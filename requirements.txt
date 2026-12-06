@@ -1,4 +1,4 @@
-# Python 3.11 or 3.12. Direct dependencies, pinned to the versions the test suite and the evaluation ran with.
+# Python 3.11 or 3.12. Direct dependencies, pinned to the versions the evaluation ran with.
 
 # LangChain / LangGraph
 langgraph==1.2.25
@@ -16,17 +16,13 @@ pypdf==7.2.0
 python-docx==1.2.0
 python-pptx==1.0.2
 
-# HTTP service (python-multipart: form uploads; httpx: FastAPI's test client)
+# HTTP service (python-multipart: form uploads)
 fastapi==0.165.1
 uvicorn[standard]==0.55.0
 python-multipart==0.0.34
-httpx==0.29.0
 
 # Models, config, CLI output (python-dotenv: pydantic-settings reads .env with it)
 pydantic==2.14.4
 pydantic-settings==2.16.4
 python-dotenv==1.2.4
 rich==15.0.0
-
-# Tests
-pytest==9.2.0

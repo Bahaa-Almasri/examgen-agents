@@ -3,13 +3,3 @@ name = "examgen-agents"
 version = "0.1.0"
 description = "Multi-agent LangGraph service that drafts exams grounded in course material"
 requires-python = ">=3.11,<3.13"
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-# Live tests call the Gemini API; they run only with `pytest -m live`.
-# Embeddings tests load the local FastEmbed model (downloaded once, ~70 MB); run them with `pytest -m embeddings`.
-addopts = "-m 'not live and not embeddings'"
-markers = [
-    "live: needs GOOGLE_API_KEY and calls the real LLM",
-    "embeddings: loads the real embedding model (downloads it into DATA_DIR/models on first use)",
-]

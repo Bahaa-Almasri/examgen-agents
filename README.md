@@ -26,15 +26,14 @@ checkpointed state instead of starting over.
 | HTTP API and `serve` (`examgen/api/`) | done |
 | Knowledge base: loaders, chunking, Chroma index, registry, `ingest`, `ingest-sample` | done |
 | Tools: `search_lectures`, `search_question_bank`, `course_catalog` | done |
-| Tool: `check_novelty` (and threshold calibration) | in progress |
+| Tool: `check_novelty` (and threshold calibration) | done |
 | Tool: `calculate` | done |
 | Sample course `sample_data/db101/`: lectures, bank, past exams, retrieval gold set | done |
-| CLI demo with the message printer, docs | in progress |
+| CLI demo with the message printer, demo script (`docs/demo-script.md`) | done |
 | Evaluation metrics, report and CLI | done |
 
-Until the knowledge base is in, the course, document and question-set endpoints answer `501`, and
-`/health` reports `indexStatus: Empty`. The agent system is tested end to end with scripted models and fake
-tools (`tests/test_graph.py`).
+The agent system is also tested end to end with scripted models and fake tools (`tests/test_graph.py`), so
+the offline suite needs no API key and no network.
 
 ## Prerequisites
 
@@ -73,11 +72,11 @@ python -m examgen --help
 
 | Command | What it does |
 |---|---|
-| `ingest-sample` | Index the synthetic sample course in `sample_data/` *(in progress)* |
-| `ingest` | Index a course folder *(in progress)* |
-| `demo` | Run a generation in-process, printing every message, state change and checkpoint *(in progress)* |
+| `ingest-sample` | Index the synthetic sample course in `sample_data/` |
+| `ingest` | Index a course folder |
+| `demo` | Run a generation in-process, printing every message, state change and checkpoint |
 | `serve` | Start the HTTP API on `HOST:PORT` (one worker) |
-| `eval` | Run the evaluation and write `docs/evaluation.md` *(in progress)* |
+| `eval` | Run the evaluation and write `docs/evaluation.md` |
 | `export-schema` | Write the HTTP contract's JSON Schema to `contract/schema/` |
 | `export-graph` | Write the compiled graph as Mermaid to `docs/graph.mmd` |
 

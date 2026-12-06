@@ -48,9 +48,10 @@ system. Build it and ingest the sample course before recording, then open http:/
 
 A flow that covers every part, in order:
 
-1. **Multi-agent workflow.** Run *Quiz on normalization and SQL joins*. The highlighted node moves across the
-   agent lanes while the timeline fills in. Click a timeline row to show that step's agent, messages, routing
-   decision and checkpoint.
+1. **Multi-agent workflow.** Open *Quiz on normalization and SQL joins*: the request form shows what the
+   instructor asks for (read the instructions aloud), then press **Generate exam**. The banner keeps the request
+   on screen and describes each step in plain words. The highlighted node moves across the agent lanes while the
+   timeline fills in. Click a timeline row to show that step's agent, messages, routing decision and checkpoint.
 2. **Tools and vector RAG.** On *Tools & vector RAG*, pick a `search_lectures` call: the AIMessage asks for the
    tool, the ToolNode runs it, and the ToolMessage returns the retrieved chunks. Then open the playground, run a
    preset query, and point out the embedding size and the cosine scores.

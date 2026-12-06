@@ -3,6 +3,8 @@ import { api } from "./api";
 import { Empty, Mono, Stat } from "./components/common";
 import { ExamTab } from "./components/ExamTab";
 import { MessagesTab } from "./components/MessagesTab";
+import { RequestBanner } from "./components/RequestBanner";
+import { RequestComposer } from "./components/RequestComposer";
 import { RoutingTab } from "./components/RoutingTab";
 import { Sidebar } from "./components/Sidebar";
 import { StateTab } from "./components/StateTab";
@@ -11,6 +13,7 @@ import { ToolsTab } from "./components/ToolsTab";
 import { WorkflowTab } from "./components/WorkflowTab";
 import { structuredRecords, stepsOf } from "./derive";
 import { STATUS_COLORS } from "./meta";
+import { blankRequest, type Req } from "./request";
 import type { ExamDraft, Graph, Info, QualityReport, Run, RunEvent, RunSummary, Scenario, SchemaInfo } from "./types";
 
 type Tab = "workflow" | "tools" | "messages" | "state" | "structured" | "routing" | "exam";
@@ -49,6 +52,8 @@ export default function App() {
   const [speed, setSpeed] = useState(2);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [composer, setComposer] = useState<{ scenario: Scenario | null; request: Req; key: number } | null>(null);
+  const [composeError, setComposeError] = useState("");
 
   const refreshRuns = useCallback(() => {
     api.runs().then(setRuns).catch(() => undefined);
@@ -82,6 +87,16 @@ export default function App() {
     const id = initial.get("run");
     if (id) openRun(id);
   }, [openRun]);
+
+  // ?compose=<scenario id> opens that exam request on load
+  useEffect(() => {
+    const wanted = initial.get("compose");
+    const scenario = scenarios.find((s) => s.id === wanted);
+    if (scenario && info) {
+      initial.delete("compose");
+      setComposer({ scenario, request: scenario.request as Req, key: Date.now() });
+    }
+  }, [scenarios, info]);
 
   // poll a live run until its turn ends
   const status = run?.generation.status;
@@ -141,11 +156,23 @@ export default function App() {
   const ended = !!run && cursor === null && !running;
   const usage = steps[steps.length - 1]?.usage;
 
-  const start = async (scenario: Scenario) => {
+  const compose = (scenario: Scenario | null, request?: Req) => {
+    setComposeError("");
+    setComposer({
+      scenario,
+      request: request ?? (scenario ? (scenario.request as Req) : blankRequest(info?.courseId ?? "db101")),
+      key: Date.now(),
+    });
+  };
+  const closeComposer = useCallback(() => setComposer(null), []);
+
+  const start = async (scenario: Scenario | null, request: Req) => {
     setBusy(true);
-    setError("");
+    setComposeError("");
     try {
-      const { generationId } = await api.start(scenario.id);
+      const title = scenario?.title ?? (request.examTitle || "Custom request");
+      const { generationId } = await api.start({ scenarioId: scenario?.id ?? null, request, title });
+      setComposer(null);
       setRun(await api.run(generationId));
       setCursor(null);
       setPlaying(false);
@@ -153,7 +180,7 @@ export default function App() {
       setTab("workflow");
       refreshRuns();
     } catch (e) {
-      fail(e);
+      setComposeError((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -209,6 +236,7 @@ export default function App() {
   // keyboard: 1-7 switch tabs, ←/→ step through events, space plays the replay
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (composer) return;
       const target = e.target as HTMLElement;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
       const index = Number(e.key) - 1;
@@ -248,7 +276,7 @@ export default function App() {
               {run.recorded && <span className="muted small">saved run</span>}
             </>
           ) : (
-            <span className="muted">Pick a scenario on the left and press Run</span>
+            <span className="muted">Open an exam request on the left, then press Generate exam</span>
           )}
         </div>
         <div className="counters">
@@ -264,7 +292,7 @@ export default function App() {
       </header>
 
       <div className="body">
-        <Sidebar info={info} scenarios={scenarios} runs={runs} run={run} busy={busy} onStart={start}
+        <Sidebar info={info} scenarios={scenarios} runs={runs} run={run} busy={busy} onCompose={(s) => compose(s)}
           onOpen={openRun} onFeedback={sendFeedback} onIngest={ingest} />
 
         <main className="main">
@@ -297,6 +325,11 @@ export default function App() {
             </div>
           )}
 
+          {run && (
+            <RequestBanner run={run} info={info} events={visible} current={current} ended={ended} replaying={cursor !== null}
+              onEdit={(request) => compose(scenarios.find((x) => x.id === run.scenarioId) ?? null, request)} />
+          )}
+
           {error && (
             <div className="error banner">
               {error} <button className="link" onClick={() => setError("")}>dismiss</button>
@@ -318,6 +351,11 @@ export default function App() {
           </div>
         </main>
       </div>
+
+      {composer && (
+        <RequestComposer key={composer.key} info={info} scenario={composer.scenario} initial={composer.request}
+          busy={busy} error={composeError} onGenerate={(request) => start(composer.scenario, request)} onClose={closeComposer} />
+      )}
     </div>
   );
 }

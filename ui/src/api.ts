@@ -22,8 +22,8 @@ export const api = {
   runs: () => call<RunSummary[]>("/runs"),
   run: (id: string, after = 0) => call<Run>(`/runs/${id}?after=${after}`),
   checkpoints: (id: string) => call<Checkpoint[]>(`/runs/${id}/checkpoints`),
-  start: (scenarioId: string, request?: unknown) =>
-    post<{ generationId: string }>("/runs", request ? { scenarioId, request } : { scenarioId }),
+  start: (body: { scenarioId?: string | null; request?: unknown; title?: string }) =>
+    post<{ generationId: string }>("/runs", body),
   feedback: (id: string, message: string) => post<{ generationId: string }>(`/runs/${id}/feedback`, { message }),
   ingestSample: () => post<{ documents: number; questionSets: number }>("/ingest-sample", {}),
   search: (q: string, target: "lectures" | "questions", k: number, unit: string) =>

@@ -139,3 +139,51 @@ export function preview(value: unknown, limit = 80): string {
   const text = typeof value === "string" ? value : JSON.stringify(value);
   return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
 }
+
+const AGENT_LABEL: Record<AgentName, string> = {
+  RequestAnalyst: "Request Analyst",
+  ExamPlanner: "Exam Planner",
+  QuestionAuthor: "Question Author",
+  QualityReviewer: "Quality Reviewer",
+  Orchestrator: "Orchestrator",
+};
+
+const NODE_TEXT: Record<string, string> = {
+  load_context: "Loaded the course profile (course_catalog, called from code) and ran the deterministic pre-checks.",
+  finish_clarify: "The turn ends in NeedsClarification: the instructor is asked a question before anything is drafted.",
+  finish_reject: "The turn ends in Rejected: the request is refused and nothing is drafted.",
+  queue_revisions: "The reviewer's notes are queued: the flagged problems go back to the Question Author.",
+};
+
+/** One plain sentence on what a graph step did, for viewers who don't read the trace. */
+export function describeStep(step: StepEvent): string {
+  if (NODE_TEXT[step.node]) return NODE_TEXT[step.node];
+  const agent = AGENT_LABEL[step.agent];
+  const calls = step.messages.flatMap((m) => m.toolCalls);
+  const results = step.messages.filter((m) => m.type === "ToolMessage");
+  const prompt = step.messages.filter((m) => m.type === "SystemMessage" || m.type === "HumanMessage");
+  if (step.structured.length) {
+    const outputs = step.structured.map((s) => s.schema + (s.key ? ` ${s.key}` : "")).join(", ");
+    return step.nodeKind === "llm" || step.agent !== "Orchestrator"
+      ? `The ${agent} returned validated structured output: ${outputs}.`
+      : `Graph code assembled ${outputs} from the agents' outputs.`;
+  }
+  if (calls.length) {
+    const list = calls.map((c) => `${c.name}(${formatArgs(c.args, 48)})`).join(", ");
+    return `The ${agent} (LLM) asked for ${calls.length} tool call${calls.length > 1 ? "s" : ""}: ${list}.`;
+  }
+  if (results.length) {
+    const names = [...new Set(results.map((m) => m.toolName ?? "tool"))].join(", ");
+    return `The ToolNode ran ${names} and returned ${results.length} result${results.length > 1 ? "s" : ""} to the ${agent}.`;
+  }
+  if (prompt.length) {
+    return `Built the ${agent}'s prompt: ${prompt.map((m) => m.type).join(" + ")} added to its message history.`;
+  }
+  if (step.codeTools.length) {
+    return `${step.node} called ${step.codeTools.map((t) => t.name).join(", ")} from code.`;
+  }
+  if (step.route.router) return `${step.route.router}() chose ${step.route.chosen}: ${step.route.reason}.`;
+  if (step.nodeKind === "llm") return `The ${agent} (LLM) replied.`;
+  const keys = step.update.map((u) => u.key).filter((k) => k !== "step_log");
+  return `${step.node} updated ${keys.slice(0, 4).join(", ") || "the state"}.`;
+}

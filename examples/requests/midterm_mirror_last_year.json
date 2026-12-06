@@ -11,7 +11,7 @@
     "SQL Basics",
     "SQL Joins & Aggregation"
   ],
-  "instructions": "Use the structure and coverage of past exam midterm-fall-2025 as a guide, but create entirely new question wording, scenarios and values.",
+  "instructions": "Practice midterm for next week's review session. Follow the structure and coverage of last year's midterm (midterm-fall-2025): one problem per unit, from ER modeling to joins and aggregation. Write entirely new scenarios, wording and values, and mix quick recall questions with harder design questions.",
   "sources": {
     "useLectures": true,
     "useBanks": true,

@@ -85,6 +85,8 @@ python -m examgen --help
 A browser UI that runs the graph in-process and shows each step as it happens. It is for demonstrations and
 debugging and is not part of the HTTP API.
 
+Run these from the `examgen-agents` folder, one line at a time (Windows PowerShell 5.1 does not accept `&&`):
+
 ```bash
 cd ui
 npm install
@@ -97,8 +99,12 @@ python -m examgen ui              # then open http://127.0.0.1:8200
 To work on the UI itself, keep `python -m examgen ui` running and start `npm run dev` in `ui/`. Vite serves
 the page on port 5173 and forwards `/ui-api` to the console.
 
-The left panel holds five ready scenarios (the request files in `examples/requests/`) and, once a run ends, a
-feedback box with suggested messages. Each tab covers one part of the system:
+The left panel holds five ready exam requests (the files in `examples/requests/`), each shown with the
+instructor's prompt. Opening one shows the full request as an instructor would fill it in (instructions, exam
+type, length, marks, units, question mix, course material); it can be edited, or written from scratch, before
+pressing **Generate exam**. During the run, a banner keeps the request, any feedback turns, the outcome and a
+plain-language description of the current step on screen. Once a run ends, the left panel offers a feedback box
+with suggested messages. Each tab covers one part of the system:
 
 | Tab | What it shows |
 |---|---|
@@ -110,7 +116,8 @@ feedback box with suggested messages. Each tab covers one part of the system:
 | Conditional routing | Each router call with the state it read and the branch it took, and the paths each run covered |
 | Exam draft | The assembled draft with its answer key and quality report |
 
-The replay bar steps through a finished run (← and →, space to play), and keys 1 to 7 switch tabs. Finished
+The replay bar steps through a finished run (← and →, space to play), and keys 1 to 7 switch tabs.
+`?compose=quiz` (or `midterm`, `clarify`, `reject`, `precheck`) opens a ready request when the page loads. Finished
 turns are saved to `out/ui-runs/` and listed under Runs, so they can be reopened without calling the model.
 
 ## How it works

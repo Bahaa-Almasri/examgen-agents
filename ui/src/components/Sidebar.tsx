@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { STATUS_COLORS } from "../meta";
+import { specChips, type Req } from "../request";
 import type { Info, Run, RunSummary, Scenario } from "../types";
-import { JsonView, Mono } from "./common";
+import { Mono } from "./common";
 
 interface Props {
   info: Info | null;
@@ -9,7 +10,7 @@ interface Props {
   runs: RunSummary[];
   run: Run | null;
   busy: boolean;
-  onStart: (scenario: Scenario) => void;
+  onCompose: (scenario: Scenario | null) => void;
   onOpen: (id: string) => void;
   onFeedback: (message: string) => void;
   onIngest: () => void;
@@ -43,12 +44,17 @@ function CourseCard({ info, busy, onIngest }: { info: Info | null; busy: boolean
   );
 }
 
-function ScenarioCard({ scenario, disabled, onStart }: { scenario: Scenario; disabled: boolean; onStart: () => void }) {
+function ScenarioCard({ scenario, disabled, onCompose }: { scenario: Scenario; disabled: boolean; onCompose: () => void }) {
   const [open, setOpen] = useState(false);
+  const request = scenario.request as Req;
+  const units: string[] = request.units ?? [];
   return (
     <div className="card scenario">
       <div className="scenario-title">{scenario.title}</div>
-      <div className="scenario-path">{scenario.path}</div>
+      <blockquote className="scenario-prompt"><span>“{String(request.instructions ?? "")}”</span></blockquote>
+      <div className="scenario-spec">
+        {[...specChips(request), ...units].join(" · ")}
+      </div>
       <div className="tags">
         {scenario.shows.map((s) => <span key={s} className="tag">{s}</span>)}
         {!scenario.llm && <span className="tag free">no LLM call</span>}
@@ -56,13 +62,13 @@ function ScenarioCard({ scenario, disabled, onStart }: { scenario: Scenario; dis
       {open && (
         <>
           <p className="small">{scenario.summary}</p>
+          <div className="scenario-path">{scenario.path}</div>
           <div className="muted small"><Mono>{scenario.file}</Mono></div>
-          <JsonView value={scenario.request} open={1} />
         </>
       )}
       <div className="scenario-actions">
-        <button className="link" onClick={() => setOpen(!open)}>{open ? "Hide request" : "Show request"}</button>
-        <button className="primary" onClick={onStart} disabled={disabled}>Run ▶</button>
+        <button className="link" onClick={() => setOpen(!open)}>{open ? "Less" : "What it shows"}</button>
+        <button className="primary" onClick={onCompose} disabled={disabled}>Open request ▸</button>
       </div>
     </div>
   );
@@ -89,7 +95,7 @@ function FeedbackBox({ run, suggestions, busy, onSend }: { run: Run; suggestions
   );
 }
 
-export function Sidebar({ info, scenarios, runs, run, busy, onStart, onOpen, onFeedback, onIngest }: Props) {
+export function Sidebar({ info, scenarios, runs, run, busy, onCompose, onOpen, onFeedback, onIngest }: Props) {
   const running = run?.generation.status === "Running";
   const canFeedback = run && !run.recorded && ["Completed", "NeedsClarification"].includes(run.generation.status);
   const scenario = scenarios.find((s) => s.id === run?.scenarioId);
@@ -99,11 +105,14 @@ export function Sidebar({ info, scenarios, runs, run, busy, onStart, onOpen, onF
       {canFeedback && run && (
         <FeedbackBox run={run} suggestions={scenario?.feedback ?? []} busy={busy} onSend={onFeedback} />
       )}
-      <h4>Ready scenarios</h4>
+      <h4>Ready exam requests</h4>
       {scenarios.map((s) => (
         <ScenarioCard key={s.id} scenario={s} disabled={busy || running || !info?.course || (s.llm && !info?.llmReady)}
-          onStart={() => onStart(s)} />
+          onCompose={() => onCompose(s)} />
       ))}
+      <button className="chip-button block compose-own" disabled={busy || running || !info?.course} onClick={() => onCompose(null)}>
+        ✎ Write your own exam request
+      </button>
       <h4>Runs</h4>
       <div className="runs">
         {runs.length === 0 && <div className="muted small">No runs yet.</div>}

@@ -6,7 +6,7 @@
   "units": [
     "Normalization"
   ],
-  "instructions": "Draft a short quiz on normal forms.",
+  "instructions": "Short quiz on the normal forms, from 1NF to BCNF. Keep it to a few questions.",
   "sources": {
     "useLectures": false,
     "useBanks": false,

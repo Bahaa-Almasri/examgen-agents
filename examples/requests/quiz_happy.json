@@ -14,5 +14,5 @@
     "Normalization",
     "SQL Joins & Aggregation"
   ],
-  "instructions": "Draft original questions on 3NF and aggregate joins. Include one short worked problem."
+  "instructions": "Weekly quiz for second-year students. Cover third normal form (spotting the dependency that breaks 3NF and fixing it) and joins combined with GROUP BY and aggregate functions. Include one short worked problem where students show their steps. Write every question from scratch; do not copy the question bank."
 }

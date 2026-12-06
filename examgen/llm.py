@@ -130,7 +130,16 @@ class ChatModelFactory:
 # --------------------------------------------------------------------------------------------------
 
 _TRANSIENT_MARKERS = ("429", "RESOURCE_EXHAUSTED", "rate limit", "quota", "500", "502", "503", "504",
-                      "UNAVAILABLE", "INTERNAL", "DEADLINE_EXCEEDED", "overloaded", "timed out", "timeout")
+                      "UNAVAILABLE", "INTERNAL", "DEADLINE_EXCEEDED", "overloaded", "timed out", "timeout",
+                      "disconnected", "connection reset", "connection aborted")
+# Transport errors of the HTTP clients the model SDKs use (httpx, httpcore and their forks, aiohttp, requests,
+# urllib3), matched by class name so the check does not depend on which client is installed. A connection
+# the server dropped is worth retrying; a malformed request built on our side is not.
+_NETWORK_ERRORS = frozenset({"TransportError", "NetworkError", "TimeoutException", "ConnectError", "ReadError",
+                             "WriteError", "CloseError", "RemoteProtocolError", "ServerDisconnectedError",
+                             "ClientConnectionError", "ChunkedEncodingError", "ProtocolError", "IncompleteRead"})
+_NOT_NETWORK_ERRORS = frozenset({"LocalProtocolError", "UnsupportedProtocol", "InvalidURL"})
+_NETWORK_MODULES = ("httpx", "httpcore", "aiohttp", "requests", "urllib3", "h11", "h2")
 _DAILY_QUOTA_MARKERS = ("PerDay", "per day", "per_day", "daily")
 _RETRY_DELAY = re.compile(r"retry(?:Delay|_delay| in)?\W{0,12}(\d+(?:\.\d+)?)\s*s", re.IGNORECASE)
 
@@ -145,9 +154,26 @@ def _status_code(exc: BaseException) -> int | None:
     return value if isinstance(value, int) else None
 
 
+def _is_network_error(exc: BaseException) -> bool:
+    if type(exc).__name__ in _NOT_NETWORK_ERRORS:
+        return False
+    return any(cls.__name__ in _NETWORK_ERRORS and cls.__module__.startswith(_NETWORK_MODULES)
+               for cls in type(exc).__mro__)
+
+
+def _causes(exc: BaseException, limit: int = 5) -> list[BaseException]:
+    """``exc`` and the exceptions it was explicitly raised from (SDKs often wrap the transport error)."""
+    chain: list[BaseException] = []
+    current: BaseException | None = exc
+    while current is not None and current not in chain and len(chain) < limit:
+        chain.append(current)
+        current = current.__cause__
+    return chain
+
+
 def is_transient(exc: BaseException) -> bool:
     """True for errors worth retrying: rate limits, server errors, timeouts, dropped connections."""
-    if isinstance(exc, (TimeoutError, ConnectionError)):
+    if any(isinstance(e, (TimeoutError, ConnectionError)) or _is_network_error(e) for e in _causes(exc)):
         return True
     code = _status_code(exc)
     if code is not None:
